@@ -91,6 +91,7 @@ kiln check      # verify the working tree against kiln.lock, for CI
 | [`@kiln/cli`](./packages/cli)                             | The `kiln` command                                                 |
 | [`@kiln/plugin-arktype`](./packages/plugin-arktype)       | Plugin: ArkType schemas for creating and updating a resource       |
 | [`@kiln/plugin-relational`](./packages/plugin-relational) | Plugin: resources described as tables, for the persistence plugins |
+| [`@kiln/plugin-sequelize`](./packages/plugin-sequelize)   | Plugin: Sequelize models, written with sequelize-typescript        |
 
 ## Development
 

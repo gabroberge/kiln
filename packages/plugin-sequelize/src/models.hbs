@@ -1,0 +1,8 @@
+// {{marker}}
+import type { ModelCtor } from "sequelize-typescript";
+
+{{#each models}}
+import { {{entity}} } from "{{specifier}}";
+{{/each}}
+
+export const models: ModelCtor[] = [{{modelList}}];
