@@ -1,5 +1,16 @@
 export { KILN_METADATA_DIRECTORY, writeFileAtomic, writeMetadataFile } from "./atomic-write.ts";
 export { assertSha256Hex, checksumFile, isSha256Hex, sha256 } from "./checksum.ts";
+export type { Constraint, ConstraintAmendment, ConstraintRegistry, Constraints } from "./constraints.ts";
+export { createConstraintRegistry, defineConstraint } from "./constraints.ts";
+export type {
+	Derivation,
+	DerivationEngine,
+	DerivationRegistry,
+	Derivations,
+	DerivationScope,
+	DerivationSpec
+} from "./derivations.ts";
+export { createDerivationRegistry, defineDerivation } from "./derivations.ts";
 export type { Diagnostic } from "./diagnostics.ts";
 export { formatDiagnostic, ResourceValidationError } from "./diagnostics.ts";
 export { normalizeErrorMessage } from "./error-message.ts";
@@ -51,4 +62,8 @@ export {
 } from "./resource-schema.ts";
 export type { Resource, ResourceOrigin, ResourceSource } from "./resource.ts";
 export { normalizeResource } from "./resource.ts";
+export type { Capability, Concern, SlotKey, SlotKind, SlotReader, SlotRegistry } from "./slots.ts";
+export { createSlotRegistry, defineCapability, defineConcern } from "./slots.ts";
+export type { TemplateChecksum, TemplateRegistry, Templates, TemplateSpec } from "./templates.ts";
+export { createTemplateRegistry, templateFile } from "./templates.ts";
 export { compareText } from "./text-order.ts";
