@@ -15,6 +15,7 @@
 		"@kiln/cli": "workspace:*",
 		"@kiln/core": "workspace:*",
 		"@kiln/plugin-arktype": "workspace:*",
+		"@kiln/plugin-relational": "workspace:*",
 		"arktype": "^3.0.11"
 	}
 }
