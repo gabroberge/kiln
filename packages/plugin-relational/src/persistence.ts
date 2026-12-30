@@ -1,6 +1,6 @@
-import type { DerivedResources, ResourceCollection, ResourceSetValidationContext } from "@kiln/core";
+import type { DerivedResources, PluginRegistry, ResourceCollection, ResourceSetValidationContext } from "@kiln/core";
 
-import { RELATIONAL_SCHEMA } from "./relational-plugin.ts";
+import { RELATIONAL_CONVENTIONS, RELATIONAL_SCHEMA } from "./relational-plugin.ts";
 import type { RelationalTable } from "./relational-table.ts";
 import { RELATIONAL_TABLE } from "./relational-table.ts";
 
@@ -18,10 +18,18 @@ export function persistedTablesOf({ derived, resources }: TableSource, flag: str
 }
 
 /**
- * Reports each reference from a resource that sets `generate.<flag>` to one that does not: what is
- * generated for the first would refer to something that is not generated.
+ * Registers what a persistence plugin that generates for the resources setting `generate.<flag>`
+ * relies on: the relational plugin in the same configuration, and no reference from a resource
+ * that sets the flag to one that does not.
  */
-export function reportUnpersistedReferences(context: ResourceSetValidationContext, flag: string): void {
+export function registerPersistence(registry: PluginRegistry, flag: string): void {
+	registry.requireConcern(RELATIONAL_CONVENTIONS);
+	registry.validateSet((context) => {
+		reportUnpersistedReferences(context, flag);
+	});
+}
+
+function reportUnpersistedReferences(context: ResourceSetValidationContext, flag: string): void {
 	const { report, resources, validated } = context;
 
 	for (const resource of resources.all()) {

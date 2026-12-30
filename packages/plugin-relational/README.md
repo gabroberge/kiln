@@ -57,4 +57,6 @@ The naming rules are the concern `RELATIONAL_CONVENTIONS`; a plugin changes them
 
 ## For persistence plugins
 
+A persistence plugin generates for the resources that set a flag of its own in `generate`. `registerPersistence(registry, flag)` makes it require this plugin and refuse a reference from a resource that sets the flag to one that does not; `persistedTablesOf(context, flag)` returns the tables of the resources that set it.
+
 `RELATIONAL_TABLE` is a derivation: a unit reads the table of its resource with `derivations.require(RELATIONAL_TABLE)`. `relationalTablesOf(context)` returns the tables of the whole generation, and `inverseReferencesOf(tables, entity)` the collections a resource gets from the references that point to it.

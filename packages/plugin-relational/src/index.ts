@@ -1,4 +1,4 @@
-export { persistedTablesOf, reportUnpersistedReferences } from "./persistence.ts";
+export { persistedTablesOf, registerPersistence } from "./persistence.ts";
 export type { RelationalConventions, RelationalPluginOptions } from "./relational-plugin.ts";
 export { RELATIONAL_CONVENTIONS, RELATIONAL_SCHEMA, relationalPlugin } from "./relational-plugin.ts";
 export type {
