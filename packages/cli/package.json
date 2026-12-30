@@ -2,8 +2,13 @@
 	"name": "@kiln/cli",
 	"version": "0.0.0",
 	"private": true,
-	"description": "",
-	"keywords": [],
+	"description": "Command-line interface of Kiln, a resource-driven code generation tool",
+	"keywords": [
+		"cli",
+		"code-generation",
+		"codegen",
+		"generator"
+	],
 	"homepage": "https://github.com/gabroberge/kiln#readme",
 	"bugs": "https://github.com/gabroberge/kiln/issues",
 	"license": "MIT",

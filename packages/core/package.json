@@ -2,8 +2,13 @@
 	"name": "@kiln/core",
 	"version": "0.0.0",
 	"private": true,
-	"description": "",
-	"keywords": [],
+	"description": "Resource-driven code generation engine and plugin API",
+	"keywords": [
+		"code-generation",
+		"codegen",
+		"generator",
+		"plugins"
+	],
 	"homepage": "https://github.com/gabroberge/kiln#readme",
 	"bugs": "https://github.com/gabroberge/kiln/issues",
 	"license": "MIT",
