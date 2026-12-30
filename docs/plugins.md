@@ -1,0 +1,182 @@
+# Writing plugins
+
+A plugin is an object with a name, a generation identity and a `register` function. Everything it contributes goes through the registry it receives. The samples below come from the [library example](../examples/library), where each plugin is one file of [src/plugins](../examples/library/src/plugins).
+
+```ts
+import type { Plugin } from "@kiln/core";
+
+export function layoutPlugin(): Plugin {
+	return {
+		generationIdentity: { version: 1 },
+		name: "library-layout",
+		register(registry): void {
+			// ...
+		}
+	};
+}
+```
+
+Plugin names are unique within a configuration. `composePlugins(name, plugins)` groups several plugins under one name.
+
+## Generation identity
+
+`generationIdentity` is any JSON value. It is part of the [fingerprint](./architecture.md#generation-identity), and it is the only way Kiln learns that a plugin changed: **change it whenever the plugin would generate something different from the same resources.** A version number that you increment is enough. Template sources are the exception: Kiln checksums them itself.
+
+## Generation units
+
+A unit returns files in memory. It never writes anything itself.
+
+```ts
+registry.unit(
+	resourceUnit("library.docs.page", ({ concerns, constraints, derivations, resource, validatedResource }) => {
+		const overlay = validatedResource.require(DOCS_SCHEMA);
+
+		if (overlay.generate.docs !== true) {
+			return [];
+		}
+
+		// ...
+
+		return [page(`${layout.docsDirectory}/${layout.fileName(resource.entity)}.md`, sections)];
+	})
+);
+```
+
+- `resourceUnit(id, emit)` runs once per resource. Returning no file for a resource is how a unit opts out of it.
+- `generationUnit(id, emit)` runs once for the whole set, with `resources`, `validated` and `derived` covering every resource. The example uses one for the documentation index.
+
+A generated file is `{ relativePath, contents }`. The path is relative to the repository root. The contents must carry the ownership marker on a line of their own, in whatever comment syntax suits the file:
+
+```ts
+import { GENERATED_CODE_MARKER } from "@kiln/core";
+
+const contents = `<!-- ${GENERATED_CODE_MARKER} -->\n\n${body}\n`;
+```
+
+Two units producing the same path is an error.
+
+## Owned roots
+
+A plugin declares where it generates. Kiln writes nowhere else, and looks only there for files to clean up.
+
+```ts
+registry.ownedRoot(({ concerns, srcRoot }) => [path.join(srcRoot, concerns.require(LAYOUT).modelsDirectory)]);
+```
+
+The locator returns directories or single files, absolute or relative to the repository root. It receives `repoRoot`, `srcRoot` (absolute), the resources, their validated state, and the concerns and capabilities. Keep a root narrow: it should hold generated files only.
+
+## Schema extensions
+
+The core vocabulary of a resource file is closed. A plugin that needs more declares a schema with [ArkType](https://arktype.io) and registers it:
+
+```ts
+const referencesOverlayType: Type<ReferencesOverlay> = type({
+	"+": "ignore",
+	"references?": {
+		"[string]": {
+			"required?": type("boolean").describe("whether the reference must be set"),
+			to: type("string > 0").describe("the entity of the resource the reference points to")
+		}
+	}
+});
+
+const REFERENCES_SCHEMA: ResourceSchemaHandle<ReferencesOverlay> = defineResourceSchema(
+	"library.references",
+	referencesOverlayType
+);
+
+// in register():
+registry.schema(REFERENCES_SCHEMA);
+```
+
+The schema is applied to the whole document, so it must ignore the keys it does not own (`"+": "ignore"`). Each resource is parsed once; `validatedResource.require(REFERENCES_SCHEMA)` returns the typed result. Descriptions given with `.describe()` appear in `kiln resource describe`.
+
+Flags that turn generation on or off for a resource conventionally live under `generate`, an open bag every plugin can extend.
+
+## Validation beyond the schema
+
+A **semantic constraint** is a conditional requirement, declared as data. It is enforced and listed by `kiln resource describe`:
+
+```ts
+registry.semanticConstraint({
+	description: "A documented resource says what it is.",
+	id: "library.docs.description",
+	owner: DOCS_SCHEMA.id,
+	requires: [{ path: "description" }],
+	when: { equals: true, path: "generate.docs" }
+});
+```
+
+For anything else, `registry.validate(({ report, resource, validated }) => { ... })` registers a function that calls `report(message, field?)` for each problem. Validators run after every schema accepted the resource, and all reports are collected before the generation is refused.
+
+A validator sees one resource. A check that involves other resources belongs in a derivation, which sees them all.
+
+## Field constraints
+
+The entries of a field's `validate` list are names that plugins give meaning to. A constraint is typed by what it receives and what it contributes:
+
+```ts
+const MIN = defineConstraint<number, string>("min");
+
+registry.constraint(MIN, (minimum) => `at least ${minimum}`);
+```
+
+A unit obtains the contribution with `constraints.contribute(MIN, 3)`. A resource that names a constraint no plugin registered is invalid. `registry.amendConstraint` lets a plugin adjust what another one contributes.
+
+`registry.validationRule({ name, description, owner, fieldTypes, arguments })` documents a constraint for resource authors. Its name must be a registered constraint.
+
+## Derivations
+
+A derivation computes a value per resource after validation and before emission, so that several units, or several plugins, share one computation:
+
+```ts
+export const REFERENCES: Derivation<Reference[]> = defineDerivation<Reference[]>("library.references");
+
+registry.derivation(REFERENCES, {
+	compute: ({ resource, resources, validated }) => {
+		// resolve each reference against `resources`, or throw
+	}
+});
+```
+
+A unit reads it with `derivations.require(REFERENCES)`. A derivation that uses another one lists it in `dependsOn` and reads it from `context.derivations`; cycles are refused. Derived values are never persisted.
+
+## Concerns and capabilities
+
+Both are typed slots that one plugin fills and others read.
+
+- A **concern** is a policy of the project, such as naming or layout.
+- A **capability** is an optional behavior, such as a helper that renders a piece of output.
+
+```ts
+export const LAYOUT: Concern<Layout> = defineConcern<Layout>("library.layout");
+
+// the provider
+registry.concern(LAYOUT, { docsDirectory: "docs/resources", fileName: kebabCase, modelsDirectory: "generated" });
+
+// a consumer
+registry.requireConcern(LAYOUT);
+// ...and in a unit
+const layout = concerns.require(LAYOUT);
+```
+
+`requireConcern` and `requireCapability` make the generator fail at startup when nobody provides the slot. `replaceConcern` lets a project override a concern that a plugin provides; a slot can be replaced once.
+
+## Templates
+
+Templates are [Handlebars](https://handlebarsjs.com) files, registered by id and rendered by units:
+
+```ts
+registry.template(MODEL_TEMPLATE, templateFile(import.meta.url, "./typescript-model.hbs"));
+
+// in a unit
+const contents = templates.render(MODEL_TEMPLATE, { entity, enums, imports, properties });
+```
+
+Nothing is escaped and whitespace is kept as written. A template that refers to a value missing from its data fails instead of rendering an empty string. `replaceTemplate` lets a project substitute its own source for a plugin's template, once.
+
+## Rules of the road
+
+- Do not read or write files, the clock or the environment in a unit or a derivation. Output must be a function of the resources.
+- Throw an `Error` with a message naming the resource file when something cannot be generated. The CLI prints it and nothing is written.
+- Keep ids namespaced (`library.docs.page`): units, schemas, derivations, concerns and templates each share one namespace across all plugins.
