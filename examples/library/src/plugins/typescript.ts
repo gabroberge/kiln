@@ -5,6 +5,7 @@ import type {
 	Resource,
 	ResourceEmitContext,
 	ResourceSchemaHandle,
+	ResourceSetValidationContext,
 	ValidatedResources
 } from "@kiln/core";
 import { defineResourceSchema, resourceUnit, templateFile, toRepoPath } from "@kiln/core";
@@ -14,7 +15,7 @@ import path from "node:path";
 
 import { LAYOUT } from "./layout.ts";
 import type { Reference } from "./references.ts";
-import { REFERENCES } from "./references.ts";
+import { REFERENCES, referencesOf } from "./references.ts";
 
 interface ModelEnum {
 	typeName: string;
@@ -62,6 +63,7 @@ export function typescriptPlugin(): Plugin {
 		register(registry): void {
 			registry.requireConcern(LAYOUT);
 			registry.schema(TYPES_SCHEMA);
+			registry.validateSet(reportUntypedTargets);
 			registry.template(MODEL_TEMPLATE, templateFile(import.meta.url, "./typescript-model.hbs"));
 			registry.unit(resourceUnit("library.typescript.model", emitModel));
 			registry.ownedRoot(({ concerns, srcRoot }) => [
@@ -80,15 +82,6 @@ function emitModel(context: ResourceEmitContext): GeneratedFile[] {
 
 	const layout = concerns.require(LAYOUT);
 	const references = derivations.require(REFERENCES);
-
-	for (const reference of references) {
-		if (!generatesTypes(validated, reference.target)) {
-			throw new Error(
-				`${resource.source.file}: reference "${reference.name}" needs "${reference.target}" to set generate.types`
-			);
-		}
-	}
-
 	const targets = [...new Set(references.map((reference) => reference.target))];
 	const directory = toRepoPath(repoRoot, path.join(srcRoot, layout.modelsDirectory));
 
@@ -155,4 +148,21 @@ function referenceType(reference: Reference): string {
 	}
 
 	return `${identifier} | null`;
+}
+
+/** A generated interface imports the interface of each resource it refers to. */
+function reportUntypedTargets({ report, resources, validated }: ResourceSetValidationContext): void {
+	for (const resource of resources.all()) {
+		if (!generatesTypes(validated, resource.entity)) {
+			continue;
+		}
+
+		for (const reference of referencesOf(validated.require(resource.entity))) {
+			const targetExists = resources.get(reference.target) !== undefined;
+
+			if (targetExists && !generatesTypes(validated, reference.target)) {
+				report(resource, `needs "${reference.target}" to set generate.types`, `references.${reference.name}`);
+			}
+		}
+	}
 }

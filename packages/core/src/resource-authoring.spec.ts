@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
 import { createGenerator } from "./generator.ts";
+import type { Plugin } from "./plugin.ts";
 import type { AuthoringInput } from "./resource-authoring.ts";
 import { createResource, formatResourceReports, inspectResource, validateResources } from "./resource-authoring.ts";
 import { namingPlugin, notesPlugin } from "./testing/plugins.ts";
@@ -40,6 +41,22 @@ fields: {}
 generate:
   notes: true
 `;
+
+const borrowing: Plugin = {
+	generationIdentity: 1,
+	name: "borrowing",
+	register(registry): void {
+		registry.validateSet(({ report, resources }) => {
+			for (const resource of resources.all()) {
+				const target = resource["borrows"];
+
+				if (typeof target === "string" && resources.get(target) === undefined) {
+					report(resource, `borrows "${target}", which is not a resource`, "borrows");
+				}
+			}
+		});
+	}
+};
 
 describe("resource authoring", () => {
 	let repo: string;
@@ -181,6 +198,59 @@ describe("resource authoring", () => {
 			validateResources(authoring());
 
 			expect(fs.readdirSync(repo)).toStrictEqual(["resources"]);
+		});
+
+		describe("checks across resources", () => {
+			const BORROWED = `${LOAN}summary: A loan.\nborrows: Magazine\n`;
+
+			function linked(): AuthoringInput {
+				return { ...authoring(), generator: createGenerator([namingPlugin(), notesPlugin(), borrowing]) };
+			}
+
+			it("are reported on the resource they concern", () => {
+				expect.assertions(2);
+
+				writeFiles(repo, { "resources/book.yaml": BOOK, "resources/loan.yaml": BORROWED });
+
+				const [book, loan] = validateResources(linked());
+
+				expect(book?.status).toBe("valid");
+				expect(loan?.diagnostics).toStrictEqual([
+					{
+						field: "borrows",
+						file: "resources/loan.yaml",
+						message: 'borrows "Magazine", which is not a resource',
+						resource: "Loan"
+					}
+				]);
+			});
+
+			it("read the whole set when one resource is named", () => {
+				expect.assertions(2);
+
+				writeFiles(repo, { "resources/book.yaml": BOOK, "resources/loan.yaml": BORROWED });
+
+				expect(validateResources(linked(), "Loan").map((report) => report.status)).toStrictEqual(["invalid"]);
+				expect(validateResources(linked(), "Book").map((report) => report.status)).toStrictEqual(["valid"]);
+			});
+
+			it("wait until every file validates on its own", () => {
+				expect.assertions(1);
+
+				writeFiles(repo, { "resources/broken.yaml": "entity: [unclosed\n", "resources/loan.yaml": BORROWED });
+
+				expect(validateResources(linked(), "Loan").map((report) => report.diagnostics)).toStrictEqual([[]]);
+			});
+
+			it("fail when two files declare the same entity", () => {
+				expect.assertions(1);
+
+				writeFiles(repo, { "resources/book.yaml": BOOK, "resources/novel.yaml": BOOK });
+
+				expect(() => validateResources(linked())).toThrow(
+					'Duplicate resource entity "Book" (resources/book.yaml, resources/novel.yaml)'
+				);
+			});
 		});
 	});
 

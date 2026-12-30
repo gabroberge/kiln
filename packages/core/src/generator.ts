@@ -12,6 +12,7 @@ import type {
 	Plugin,
 	PluginIdentity,
 	PluginRegistry,
+	ResourceSetValidator,
 	ResourceValidator,
 	SemanticConstraintSpec,
 	UnitRequirement,
@@ -20,9 +21,9 @@ import type {
 import { collectPluginIdentities } from "./plugin.ts";
 import { toRepoPath } from "./repo-path.ts";
 import type { ResourceCollection } from "./resource-collection.ts";
-import { validateResource } from "./resource-validation.ts";
+import { validateResource, validateResourceSet } from "./resource-validation.ts";
 import type { Resource } from "./resource.ts";
-import type { ResourceSchemaHandle, ValidatedResource } from "./schema-handles.ts";
+import type { ResourceSchemaHandle, ValidatedResource, ValidatedResources } from "./schema-handles.ts";
 import { assertValidatedFor } from "./schema-handles.ts";
 import type { SemanticConstraint } from "./semantic-constraints.ts";
 import { unmetRequirements } from "./semantic-constraints.ts";
@@ -50,6 +51,8 @@ export interface Generator {
 	/** In id order, whatever the registration order. */
 	readonly units: readonly GenerationUnit[];
 	validate(resource: Resource): ValidatedResource;
+	/** Runs the checks across resources. Fails with the diagnostics of every resource they report. */
+	validateSet(resources: ResourceCollection, validated: ValidatedResources): void;
 	readonly validationRules: readonly ValidationRule[];
 }
 
@@ -63,6 +66,7 @@ export function createGenerator(plugins: readonly Plugin[]): Generator {
 	const units = new Map<string, GenerationUnit>();
 	const unitRequirements: UnitRequirement[] = [];
 	const validators: ResourceValidator[] = [];
+	const setValidators: ResourceSetValidator[] = [];
 	const semanticConstraints = new Map<string, SemanticConstraint>();
 	const validationRules = new Map<string, ValidationRule>();
 	const schemas = new Map<string, ResourceSchemaHandle<unknown>>();
@@ -143,6 +147,9 @@ export function createGenerator(plugins: readonly Plugin[]): Generator {
 		},
 		validate(validator): void {
 			validators.push(validator);
+		},
+		validateSet(validator): void {
+			setValidators.push(validator);
 		},
 		validationRule(rule): void {
 			if (validationRules.has(rule.name)) {
@@ -227,6 +234,14 @@ export function createGenerator(plugins: readonly Plugin[]): Generator {
 				schemas: frozenSchemas,
 				validators: frozenValidators
 			}),
+		validateSet(resources: ResourceCollection, validated: ValidatedResources): void {
+			validateResourceSet(setValidators, {
+				capabilities: frozenCapabilities,
+				concerns: frozenConcerns,
+				resources,
+				validated
+			});
+		},
 		validationRules: Object.freeze(
 			sortedById([...validationRules.keys()])
 				.map((name) => validationRules.get(name))

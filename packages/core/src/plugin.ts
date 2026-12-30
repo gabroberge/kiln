@@ -117,6 +117,8 @@ export interface PluginRegistry {
 	unit(unit: GenerationUnit): void;
 	/** Adds a check that runs after every schema overlay has accepted the resource. */
 	validate(validator: ResourceValidator): void;
+	/** Adds a check across resources. It runs once every resource is valid on its own. */
+	validateSet(validator: ResourceSetValidator): void;
 	validationRule(rule: ValidationRule): void;
 }
 
@@ -134,6 +136,17 @@ export interface ResourceScopedUnit {
 	readonly id: string;
 	readonly scope: "resource";
 }
+
+export interface ResourceSetValidationContext {
+	capabilities: Capabilities;
+	concerns: Concerns;
+	/** Records a problem with one resource of the set, optionally attached to one of its fields. */
+	report: (resource: Resource, message: string, field?: string) => void;
+	resources: ResourceCollection;
+	validated: ValidatedResources;
+}
+
+export type ResourceSetValidator = (context: ResourceSetValidationContext) => void;
 
 export interface ResourceValidationContext {
 	capabilities: Capabilities;

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { stringify } from "yaml";
 
+import type { AuthoringContract } from "./authoring-contract.ts";
 import { describeAuthoring } from "./authoring-contract.ts";
 import type { Diagnostic } from "./diagnostics.ts";
 import { formatDiagnostic, ResourceValidationError } from "./diagnostics.ts";
@@ -10,11 +11,14 @@ import { inspectDocument } from "./document-inspection.ts";
 import type { Generator } from "./generator.ts";
 import { describeSymlink, ensureRepoDirectory, inspectRepoPath } from "./path-inspection.ts";
 import { toRepoPath } from "./repo-path.ts";
-import type { ResourceFile } from "./resource-discovery.ts";
+import { createResourceCollection } from "./resource-collection.ts";
+import type { ResourceDocument, ResourceFile } from "./resource-discovery.ts";
 import { readResourceFiles } from "./resource-discovery.ts";
 import { parseResourceName } from "./resource-name.ts";
 import { parseResourceSchema } from "./resource-schema.ts";
+import type { Resource } from "./resource.ts";
 import { normalizeResource } from "./resource.ts";
+import { collectValidatedResources } from "./schema-handles.ts";
 
 export interface AuthoringInput {
 	generator: Generator;
@@ -47,6 +51,12 @@ export interface ResourceReport extends ResourceInspection {
  */
 export type ResourceStatus = "invalid" | "unregistered" | "valid";
 
+interface FileCheck {
+	diagnostics: readonly Diagnostic[];
+	file: ResourceFile;
+	inspection: DocumentInspection;
+}
+
 const UNKNOWN_RESOURCE = "(unknown)";
 
 /**
@@ -76,7 +86,7 @@ export function createResource(input: AuthoringInput, name: string): CreatedReso
 
 	const scaffold = { entity, fields: {}, generate: {}, identity: { id: true } };
 
-	validate(input.generator, scaffold, relativePath);
+	input.generator.validate(readResource({ raw: scaffold, sourceFile: relativePath }));
 	ensureRepoDirectory(input.repoRoot, directory);
 	fs.writeFileSync(path.join(input.repoRoot, relativePath), stringify(scaffold), { flag: "wx" });
 
@@ -105,27 +115,61 @@ export function inspectResource(input: AuthoringInput, name: string): ResourceIn
 /**
  * Runs the validation a generation would run, on the resource `name` designates or on every
  * resource file. Each file gets its own report: one that is not YAML or does not validate never
- * hides the others. Nothing is derived, emitted or written.
+ * hides the others. The checks across resources read the whole set, so they run only once every
+ * file validates on its own, whichever resource is asked for. Nothing is derived, emitted or
+ * written.
  */
 export function validateResources(input: AuthoringInput, name?: string): ResourceReport[] {
 	const contract = describeAuthoring(input.generator);
-	let files = readResourceFiles(input.repoRoot, input.schemasDirectory);
+	const files = readResourceFiles(input.repoRoot, input.schemasDirectory);
+	let selected = files;
 
 	if (name !== undefined) {
-		files = [findResourceFile(input, name)];
+		selected = [findResourceFile(input, name)];
 	}
 
-	return files.map((file) => {
-		if ("error" in file) {
-			const diagnostic = { file: file.sourceFile, message: file.error, resource: UNKNOWN_RESOURCE };
+	const checks = files.map((file) => checkFile(input.generator, contract, file));
+	let acrossResources: readonly Diagnostic[] = [];
 
-			return reportOn(file, [diagnostic], { registered: [], unregistered: [] });
+	if (checks.every((check) => check.diagnostics.length === 0)) {
+		acrossResources = setDiagnostics(input.generator, files);
+	}
+
+	return checks
+		.filter((check) => selected.some((file) => file.sourceFile === check.file.sourceFile))
+		.map((check) => {
+			const reported = acrossResources.filter((diagnostic) => diagnostic.file === check.file.sourceFile);
+
+			return reportOn(check.file, [...check.diagnostics, ...reported], check.inspection);
+		});
+}
+
+function checkFile(generator: Generator, contract: AuthoringContract, file: ResourceFile): FileCheck {
+	if ("error" in file) {
+		const diagnostic = { file: file.sourceFile, message: file.error, resource: UNKNOWN_RESOURCE };
+
+		return { diagnostics: [diagnostic], file, inspection: { registered: [], unregistered: [] } };
+	}
+
+	const diagnostics = diagnosticsOf(() => {
+		generator.validate(readResource(file));
+	});
+
+	return { diagnostics, file, inspection: inspectDocument(contract, file.raw) };
+}
+
+function diagnosticsOf(validate: () => void): readonly Diagnostic[] {
+	try {
+		validate();
+	} catch (error) {
+		if (error instanceof ResourceValidationError) {
+			return error.diagnostics;
 		}
 
-		const diagnostics = validationDiagnostics(input.generator, file.raw, file.sourceFile);
+		throw error;
+	}
 
-		return reportOn(file, diagnostics, inspectDocument(contract, file.raw));
-	});
+	return [];
 }
 
 function entityOf(file: ResourceFile): string | undefined {
@@ -183,6 +227,10 @@ function indent(text: string): string {
 		.join("\n");
 }
 
+function readResource(document: ResourceDocument): Resource {
+	return normalizeResource(parseResourceSchema(document.raw, document.sourceFile), document.sourceFile);
+}
+
 function reportOn(
 	file: ResourceFile,
 	diagnostics: readonly Diagnostic[],
@@ -205,20 +253,19 @@ function reportOn(
 	};
 }
 
-function validate(generator: Generator, raw: unknown, sourceFile: string): void {
-	generator.validate(normalizeResource(parseResourceSchema(raw, sourceFile), sourceFile));
-}
+/** The findings of the checks across resources, on files that each validate on their own. */
+function setDiagnostics(generator: Generator, files: readonly ResourceFile[]): readonly Diagnostic[] {
+	const resources: Resource[] = [];
 
-function validationDiagnostics(generator: Generator, raw: unknown, sourceFile: string): readonly Diagnostic[] {
-	try {
-		validate(generator, raw, sourceFile);
-	} catch (error) {
-		if (error instanceof ResourceValidationError) {
-			return error.diagnostics;
+	for (const file of files) {
+		if ("raw" in file) {
+			resources.push(readResource(file));
 		}
-
-		throw error;
 	}
 
-	return [];
+	const validated = collectValidatedResources(resources.map((resource) => generator.validate(resource)));
+
+	return diagnosticsOf(() => {
+		generator.validateSet(createResourceCollection(resources), validated);
+	});
 }

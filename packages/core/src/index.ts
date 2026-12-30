@@ -89,6 +89,8 @@ export type {
 	ResourceEmitContext,
 	ResourceGate,
 	ResourceScopedUnit,
+	ResourceSetValidationContext,
+	ResourceSetValidator,
 	ResourceValidationContext,
 	ResourceValidator,
 	SemanticConstraintSpec,
