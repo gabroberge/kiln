@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { writeFileAtomic } from "./atomic-write.ts";
 import type { DesiredState } from "./desired-state.ts";
-import { listOwnedFiles } from "./owned-files.ts";
+import { listLeftoverFiles } from "./owned-files.ts";
 import { hasOwnershipMarker } from "./ownership-marker.ts";
 import { describeSymlink, ensureRepoDirectory, inspectRepoPath } from "./path-inspection.ts";
 import type { GeneratedFile } from "./plugin.ts";
@@ -97,16 +97,10 @@ export function reconcile(input: ReconcileInput): ArtifactChange[] {
 	const desiredPaths = new Set(input.desired.files.map((file) => file.relativePath));
 	const searchedRoots = [...input.desired.ownedRoots, ...input.sealedOwnedRoots];
 
-	for (const relativePath of listOwnedFiles(input.repoRoot, searchedRoots)) {
-		if (desiredPaths.has(relativePath)) {
-			continue;
-		}
-
+	for (const relativePath of listLeftoverFiles(input.repoRoot, searchedRoots, desiredPaths)) {
 		const previous = fs.readFileSync(absolutePathOf(input.repoRoot, relativePath), "utf8");
 
-		if (hasOwnershipMarker(previous)) {
-			changes.push({ kind: "delete", previous, relativePath });
-		}
+		changes.push({ kind: "delete", previous, relativePath });
 	}
 
 	return changes;

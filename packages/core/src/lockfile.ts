@@ -73,11 +73,16 @@ export function readLockfile(repoRoot: string): Lockfile | undefined {
 	return parseLockfile(raw, repoRoot);
 }
 
-/** Writes the lockfile in its parsed form: keys and paths in a fixed order, whatever order `content` has. */
-export function writeLockfile(repoRoot: string, content: LockfileContent): void {
+/**
+ * Writes the lockfile in its parsed form, which it returns: keys and paths in a fixed order,
+ * whatever order `content` has.
+ */
+export function writeLockfile(repoRoot: string, content: LockfileContent): Lockfile {
 	const lockfile = parseLockfile({ ...content, version: LOCKFILE_VERSION }, repoRoot);
 
 	writeFileAtomic(path.join(repoRoot, KILN_LOCK_PATH), `${JSON.stringify(lockfile, undefined, "\t")}\n`);
+
+	return lockfile;
 }
 
 function canonicalArtifacts(repoRoot: string, artifacts: readonly SealedArtifact[], origin: string): SealedArtifact[] {
