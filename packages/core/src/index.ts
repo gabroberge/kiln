@@ -26,6 +26,8 @@ export type { Generator } from "./generator.ts";
 export { createGenerator } from "./generator.ts";
 export type { JsonObject, JsonPrimitive, JsonValue } from "./json.ts";
 export { canonicalJson, toJsonValue } from "./json.ts";
+export type { Lockfile, LockfileContent, SealedArtifact } from "./lockfile.ts";
+export { KILN_LOCK_PATH, parseLockfile, readLockfile, writeLockfile } from "./lockfile.ts";
 export { listOwnedFiles } from "./owned-files.ts";
 export { GENERATED_CODE_MARKER, hasOwnershipMarker } from "./ownership-marker.ts";
 export type { PathInspection, ResolvedPathInspection, SymlinkPathInspection } from "./path-inspection.ts";
@@ -37,6 +39,15 @@ export {
 	readRepoFile,
 	readRepoTextFile
 } from "./path-inspection.ts";
+export type { PendingPhase, PendingReceipt, PendingReceiptContent } from "./pending-receipt.ts";
+export {
+	clearPendingReceipt,
+	parsePendingReceipt,
+	PENDING_RECEIPT_PATH,
+	readPendingReceipt,
+	writePendingReceipt
+} from "./pending-receipt.ts";
+export { parsePersistedDocument, readJsonDocument } from "./persisted-document.ts";
 export type { PipelineInput, PipelineResult } from "./pipeline.ts";
 export { runPipeline } from "./pipeline.ts";
 export type { GenerationPlan, PlanInput, WorkspacePlan } from "./planning.ts";
@@ -115,6 +126,8 @@ export type { ResourceValidationParts } from "./resource-validation.ts";
 export { validateResource } from "./resource-validation.ts";
 export type { Resource, ResourceOrigin, ResourceSource } from "./resource.ts";
 export { normalizeResource } from "./resource.ts";
+export type { SealAdmission, SealAdmissionInput, SealIntent } from "./seal-admission.ts";
+export { admitSeal, receiptMatchesIntent } from "./seal-admission.ts";
 export type { ResourceSchemaHandle, ValidatedResource, ValidatedResources } from "./schema-handles.ts";
 export { assertValidatedFor, collectValidatedResources, defineResourceSchema } from "./schema-handles.ts";
 export type { AuthoringPredicate, AuthoringRequirement, SemanticConstraint } from "./semantic-constraints.ts";
