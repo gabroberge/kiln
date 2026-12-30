@@ -35,6 +35,18 @@ describe("atomic-write", () => {
 			expect(fs.readFileSync(path.join(repo, "kiln.lock"), "utf8")).toBe("new\n");
 		});
 
+		it("keeps the permissions of the file it replaces", () => {
+			expect.assertions(1);
+
+			const script = path.join(repo, "run.sh");
+
+			writeFiles(repo, { "run.sh": "old\n" });
+			fs.chmodSync(script, 0o755);
+			writeFileAtomic(script, "new\n");
+
+			expect(fs.statSync(script).mode % 0o1000).toBe(0o755);
+		});
+
 		it("does not create the directory of the file", () => {
 			expect.assertions(2);
 

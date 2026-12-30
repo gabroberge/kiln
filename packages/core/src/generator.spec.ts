@@ -177,7 +177,7 @@ describe("generator", () => {
 			const context = {
 				repoRoot: "/work/project",
 				resources,
-				srcRoot: "/work/project/src",
+				srcRoot: "src",
 				validated: undefined
 			};
 
@@ -193,7 +193,7 @@ describe("generator", () => {
 			const context = {
 				repoRoot: "/work/project",
 				resources: createResourceCollection([]),
-				srcRoot: "/work/project/src",
+				srcRoot: "src",
 				validated: undefined
 			};
 

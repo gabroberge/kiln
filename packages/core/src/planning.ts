@@ -123,7 +123,7 @@ function parseDocument(repoRoot: string, document: ResourceDocument): ParsedDocu
 function prepareGeneration(input: PlanInput): PreparedGeneration {
 	const parsed = validateEach(input.documents, (document) => parseDocument(input.repoRoot, document));
 	const generator = createGenerator(input.plugins);
-	const srcRoot = path.resolve(input.repoRoot, input.srcRoot);
+	const srcRoot = repoRelativeSourceRoot(input.repoRoot, input.srcRoot);
 
 	return {
 		generator,
@@ -136,7 +136,7 @@ function prepareGeneration(input: PlanInput): PreparedGeneration {
 				schema: toJsonValue(schema, sourceFile),
 				sourceFile
 			})),
-			srcRoot: sourceRootKey(input.repoRoot, srcRoot),
+			srcRoot,
 			templates: generator.templates.checksums(),
 			unitIds: generator.units.map((unit) => unit.id)
 		},
@@ -147,8 +147,9 @@ function prepareGeneration(input: PlanInput): PreparedGeneration {
 	};
 }
 
-function sourceRootKey(repoRoot: string, srcRoot: string): string {
-	if (srcRoot === path.resolve(repoRoot)) {
+/** The source root as plugins receive it and as the generation is keyed: never an absolute path. */
+function repoRelativeSourceRoot(repoRoot: string, srcRoot: string): string {
+	if (path.resolve(repoRoot, srcRoot) === path.resolve(repoRoot)) {
 		return ".";
 	}
 

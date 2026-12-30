@@ -10,7 +10,7 @@ import { collectValidatedResources } from "./schema-handles.ts";
 export interface PipelineInput {
 	repoRoot: string;
 	resources: ResourceCollection;
-	/** Absolute path of the configured source root. */
+	/** The configured source root, relative to the repository root. */
 	srcRoot: string;
 }
 

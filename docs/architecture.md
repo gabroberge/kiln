@@ -43,6 +43,8 @@ Reconciliation compares the desired state with the workspace and yields one chan
 
 A delete is planned only for a file Kiln has on record: an artifact listed in `kiln.lock` or in the receipt of the last generation, that is no longer desired and still carries the marker. Files are therefore still cleaned up after a plugin moves its output elsewhere, and a marked file Kiln did not generate is never deleted. Such a file under an owned root is reported instead: `check` lists it as `leftover-file` and `seal` refuses to run until it is moved or removed. An owned root should hold generated files only.
 
+Deletions are applied first, and the directories they leave empty are removed, up to the owned root. A generated path can therefore turn from a file into a directory, or the reverse, as long as what stands in the way is made of recorded artifacts only.
+
 Everything is decided before anything is written: if one path cannot be reconciled, no file is touched.
 
 ## Ownership
@@ -59,7 +61,7 @@ A file without the marker is never overwritten or deleted, even inside an owned 
 - Paths are confined to the repository root. A path that leaves it, or an absolute path outside it, is refused.
 - A symbolic link anywhere on the way to a destination is refused, so that a link cannot redirect a write or a delete outside the tree. Paths are inspected right before they are used; Kiln does not defend against another process replacing them in between.
 - A desired set in which two paths differ only by case, or in which one path is a directory of another, is refused.
-- Files are written to a temporary file in the destination directory and renamed over the destination, so a reader never sees a partial file.
+- Files are written to a temporary file in the destination directory and renamed over the destination, so a reader never sees a partial file. The contents are flushed to disk before the rename, and a file that is replaced keeps its permissions.
 
 ## Interrupted generations
 
@@ -96,12 +98,11 @@ The same resources, plugins and templates produce the same files and the same fi
 - ordering never depends on discovery or registration order, except for plugin composition order, which is part of the identity
 - text is ordered by code unit, not by locale
 - serialized documents (`kiln.lock`, the receipt, cache entries) have sorted keys
-- nothing Kiln hands to a plugin depends on the clock or the environment, except `repoRoot` and `srcRoot`, which are absolute paths meant for locating files and not for being written into them; a plugin that embeds them, or reads the clock or the environment on its own, breaks this guarantee
+- nothing Kiln hands to a plugin depends on the clock or the environment, except `repoRoot`, an absolute path that is never meant to be written into a file; `srcRoot` is relative to the repository root. A plugin that embeds `repoRoot`, or reads the clock or the environment on its own, breaks this guarantee
 
 ## Known limits
 
 - When a plugin's code changes without a new `generationIdentity`, `generate` keeps serving the cached result. `seal` then refuses it; change the identity or delete `.kiln/cache/`.
-- Kiln is developed and tested on Linux. On a case-insensitive filesystem, renaming a generated file to a path that differs only by case is not handled.
+- Kiln is developed and tested on Linux. On a case-insensitive filesystem, a generated file whose path changes only by case is rewritten in place and never deleted, but may keep its previous name on disk; `check` then reports it as a leftover, to rename by hand.
 - Marked files left under a directory that was never recorded as an owned root are not found.
-- Deleting generated files can leave empty directories behind.
 - The plugin API may still change.

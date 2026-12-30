@@ -8,7 +8,7 @@ import type { JsonValue } from "./json.ts";
 import type { GenerationPlan, WorkspacePlan } from "./planning.ts";
 import { planGeneration, planWorkspaceGeneration } from "./planning.ts";
 import type { Plugin, PluginRegistry } from "./plugin.ts";
-import { resourceUnit } from "./plugin.ts";
+import { generationUnit, resourceUnit } from "./plugin.ts";
 import type { ResourceDocument } from "./resource-discovery.ts";
 import { markedFile, namingPlugin, notesPlugin } from "./testing/plugins.ts";
 import { resourceDocument } from "./testing/resources.ts";
@@ -140,6 +140,34 @@ describe("planning", () => {
 
 			expect(absolute.fingerprint).toBe(relative.fingerprint);
 			expect(root.fingerprint).not.toBe(relative.fingerprint);
+		});
+
+		it.each([
+			["src", "src"],
+			[`${REPO}/src/app`, "src/app"],
+			[REPO, "."]
+		])("hands plugins the source root %s relative to the repository", (configured, expected) => {
+			expect.assertions(1);
+
+			const received: string[] = [];
+			const recording = inline((registry) => {
+				registry.unit(
+					generationUnit("inline.recorded", ({ srcRoot }) => {
+						received.push(srcRoot);
+
+						return [];
+					})
+				);
+				registry.ownedRoot(({ srcRoot }) => {
+					received.push(srcRoot);
+
+					return [];
+				});
+			});
+
+			plan([recording], [resourceDocument("Book")], configured);
+
+			expect(received).toStrictEqual([expected, expected]);
 		});
 
 		it("changes the fingerprint when the contents of a template change", () => {
