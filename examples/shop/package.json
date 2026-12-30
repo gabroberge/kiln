@@ -1,0 +1,20 @@
+{
+	"name": "@kiln/example-shop",
+	"version": "0.0.0",
+	"private": true,
+	"description": "A fictional shop catalogue generated with the Kiln plugins",
+	"license": "MIT",
+	"type": "module",
+	"scripts": {
+		"lint": "eslint \"src/**/*.ts\" kiln.config.mts",
+		"test": "vitest run",
+		"test:coverage": "vitest run",
+		"typecheck": "tsc -p tsconfig.json --noEmit"
+	},
+	"dependencies": {
+		"@kiln/cli": "workspace:*",
+		"@kiln/core": "workspace:*",
+		"@kiln/plugin-arktype": "workspace:*",
+		"arktype": "^3.0.11"
+	}
+}

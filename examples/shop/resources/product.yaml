@@ -1,0 +1,52 @@
+entity: Product
+identity:
+    id: true
+enums:
+    status:
+        typeName: ProductStatus
+        values:
+            - draft
+            - on-sale
+            - retired
+fields:
+    name:
+        type: string
+        required: true
+        maxLength: 120
+        validate:
+            - notBlank
+    sku:
+        type: string
+        required: true
+        maxLength: 32
+        validate:
+            - minLength: 3
+    price:
+        type: number
+        required: true
+        validate:
+            - min: 0
+    status:
+        type: enum
+        enum: status
+        default: draft
+    stock:
+        type: integer
+        default: 0
+        validate:
+            - min: 0
+    discontinuedOn:
+        type: datetime
+        nullable: true
+    categoryId:
+        type: integer
+        required: true
+    version:
+        type: integer
+        default: 1
+arktype:
+    update:
+        required:
+            - version
+generate:
+    arktype: true
