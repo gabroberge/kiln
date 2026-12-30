@@ -1,0 +1,29 @@
+entity: Loan
+description: A book lent to a reader until a due date.
+identity:
+    id: true
+fields:
+    borrower:
+        type: string
+        required: true
+        validate:
+            - notBlank
+    dueOn:
+        type: datetime
+        required: true
+    renewals:
+        type: integer
+        default: 0
+        validate:
+            - min: 0
+            - max: 2
+    returned:
+        type: boolean
+        default: false
+references:
+    book:
+        to: Book
+        required: true
+generate:
+    docs: true
+    types: true

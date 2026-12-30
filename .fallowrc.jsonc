@@ -2,7 +2,8 @@
 	"$schema": "./node_modules/fallow/schema.json",
 	"extends": "./config/fallow/circular-dependencies.jsonc",
 	"supportEntry": ["sheriff.config.ts"],
-	"ignorePatterns": ["packages/*/fixtures/**"],
+	"entry": ["examples/*/kiln.config.mts"],
+	"ignorePatterns": ["examples/*/src/generated/**", "packages/*/fixtures/**"],
 	"ignoreDependencies": [],
 	"duplication": {
 		"tests": {

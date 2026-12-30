@@ -1,0 +1,14 @@
+// GENERATED CODE - DO NOT MODIFY
+{{#each imports}}
+import type { {{entity}} } from "./{{file}}.ts";
+{{/each}}
+{{#each enums}}
+
+export type {{typeName}} = {{union}};
+{{/each}}
+
+export interface {{entity}} {
+{{#each properties}}
+	{{name}}: {{type}};
+{{/each}}
+}

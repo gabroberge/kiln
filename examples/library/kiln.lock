@@ -1,0 +1,38 @@
+{
+	"artifacts": [
+		{
+			"checksum": "35518101ea962a0e59f2dae213010f8ecd09b4e67b87d7f5904bcd7ca5d39102",
+			"path": "docs/resources/README.md"
+		},
+		{
+			"checksum": "22ca0e98640f9394fd7944e16b0b4fc24857b4aeb362a821ad6a65cbe43f9f59",
+			"path": "docs/resources/author.md"
+		},
+		{
+			"checksum": "7e480a89a64af43718351a1db7fc3a96fedff9b10fc826be95ed2161a1a2cfa5",
+			"path": "docs/resources/book.md"
+		},
+		{
+			"checksum": "a95e9a439edab6c386fcd5673071f94aa28b4e72b2bdfebf8b538f3759540cba",
+			"path": "docs/resources/loan.md"
+		},
+		{
+			"checksum": "843846e20ed355188d2532777d0b22ed919e6cf6dcd1d35c5bc6c9b0477b2583",
+			"path": "src/generated/author.ts"
+		},
+		{
+			"checksum": "1d123bb6759fb7fa2ea7968b5269fef368ae2c5f87753d14356a6dabc705bc32",
+			"path": "src/generated/book.ts"
+		},
+		{
+			"checksum": "e27c65b1b935ca5278318950861c873efc5b18e50edeebc3ff7c5045761606a4",
+			"path": "src/generated/loan.ts"
+		}
+	],
+	"generationFingerprint": "e19bac09ee429e334c8a44df7ba5089be2a9ce81db64717ba3eeb33184494ae1",
+	"ownedRoots": [
+		"docs/resources",
+		"src/generated"
+	],
+	"version": 1
+}

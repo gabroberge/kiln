@@ -31,6 +31,15 @@
         "vitest": "^5.1.2",
       },
     },
+    "examples/library": {
+      "name": "@kiln/example-library",
+      "version": "0.0.0",
+      "dependencies": {
+        "@kiln/cli": "workspace:*",
+        "@kiln/core": "workspace:*",
+        "arktype": "^3.0.11",
+      },
+    },
     "packages/cli": {
       "name": "@kiln/cli",
       "version": "0.0.0",
@@ -202,6 +211,8 @@
     "@kiln/cli": ["@kiln/cli@workspace:packages/cli"],
 
     "@kiln/core": ["@kiln/core@workspace:packages/core"],
+
+    "@kiln/example-library": ["@kiln/example-library@workspace:examples/library"],
 
     "@manypkg/find-root": ["@manypkg/find-root@3.1.0", "", { "dependencies": { "@manypkg/tools": "^2.1.0" } }, "sha512-BcSqCyKhBVZ5YkSzOiheMCV41kqAFptW6xGqYSTjkVTl9XQpr+pqHhwgGCOHQtjDCv7Is6EFyA14Sm5GVbVABA=="],
 

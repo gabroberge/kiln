@@ -1,0 +1,37 @@
+entity: Book
+description: A title the library holds, in one format.
+identity:
+    id: true
+enums:
+    format:
+        typeName: BookFormat
+        values:
+            - hardcover
+            - paperback
+            - ebook
+fields:
+    title:
+        type: string
+        required: true
+        maxLength: 200
+        validate:
+            - notBlank
+    format:
+        type: enum
+        enum: format
+        default: paperback
+    pages:
+        type: integer
+        required: true
+        validate:
+            - min: 1
+    publishedOn:
+        type: datetime
+        nullable: true
+references:
+    author:
+        to: Author
+        required: true
+generate:
+    docs: true
+    types: true
