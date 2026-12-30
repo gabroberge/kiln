@@ -39,6 +39,7 @@ export const config: SheriffConfig = {
 		...coreLayerRules,
 		"package:cli": ["package:cli", "package:core", testsFromSpecsOnly],
 		"package:core": ["package:core", testsFromSpecsOnly],
+		"package:plugin-arktype": ["package:plugin-arktype", "package:core"],
 		root: ["package:*"],
 		"test:cli": ["package:cli", "package:core", "test:*"],
 		"test:core": ["package:core", "test:core"]
@@ -46,7 +47,8 @@ export const config: SheriffConfig = {
 	enableBarrelLess: true,
 	entryPoints: {
 		cli: "./packages/cli/src/cli.ts",
-		core: "./packages/core/src/index.ts"
+		core: "./packages/core/src/index.ts",
+		"plugin-arktype": "./packages/plugin-arktype/src/index.ts"
 	},
 	modules: {
 		...coreLayerModules,

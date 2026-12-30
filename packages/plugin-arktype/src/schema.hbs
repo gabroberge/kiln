@@ -1,0 +1,33 @@
+// {{marker}}
+import type { Type } from "arktype";
+import { type } from "arktype";
+
+export interface {{createType}} {
+{{#each properties}}
+	{{member}}: {{valueType}};
+{{/each}}
+}
+
+export const {{createSchema}}: Type<{{createType}}> = type({
+{{#each properties}}
+	{{key}}: {{definition}}{{#unless @last}},{{/unless}}
+{{/each}}
+});
+
+{{#if requiredOnUpdate.length}}
+export interface {{updateType}} extends Partial<{{createType}}> {
+{{#each requiredOnUpdate}}
+	{{member}}: {{valueType}};
+{{/each}}
+}
+
+export const {{updateSchema}}: Type<{{updateType}}> = {{createSchema}}.partial().merge({
+{{#each requiredOnUpdate}}
+	{{key}}: {{definition}}{{#unless @last}},{{/unless}}
+{{/each}}
+});
+{{else}}
+export type {{updateType}} = Partial<{{createType}}>;
+
+export const {{updateSchema}}: Type<{{updateType}}> = {{createSchema}}.partial();
+{{/if}}
