@@ -1,10 +1,9 @@
-import { readLockfile } from "./lockfile.ts";
-import type { PendingReceiptContent } from "./pending-receipt.ts";
 import { writePendingReceipt } from "./pending-receipt.ts";
 import type { PlanInput } from "./planning.ts";
 import { planWorkspaceGeneration } from "./planning.ts";
 import type { ArtifactChange, ArtifactMutation } from "./reconciliation.ts";
 import { applyChanges, pendingMutations, reconcile } from "./reconciliation.ts";
+import { readRecordedArtifacts } from "./recorded-artifacts.ts";
 
 export interface GenerateResult {
 	changes: ArtifactChange[];
@@ -39,18 +38,32 @@ export function formatGenerateResult(result: GenerateResult): string {
  */
 export function generate(input: PlanInput): GenerateResult {
 	const plan = planWorkspaceGeneration(input);
-	const sealedOwnedRoots = readLockfile(input.repoRoot)?.ownedRoots ?? [];
-	const changes = reconcile({ desired: plan, repoRoot: input.repoRoot, sealedOwnedRoots });
+	const recorded = readRecordedArtifacts(input.repoRoot);
+	const changes = reconcile({ desired: plan, recorded, repoRoot: input.repoRoot });
+	const artifacts = plan.files.map((file) => file.relativePath);
 
-	const receipt: Omit<PendingReceiptContent, "phase"> = {
-		artifacts: plan.files.map((file) => file.relativePath),
+	// Until every change is applied, the receipt keeps what was on record too: a run that is
+	// interrupted must not lose track of the files it had yet to delete.
+	writePendingReceipt(input.repoRoot, {
+		artifacts: [...new Set([...artifacts, ...recorded.paths])],
 		generationFingerprint: plan.fingerprint,
-		ownedRoots: plan.ownedRoots
-	};
+		ownedRoots: [...new Set([...plan.ownedRoots, ...recorded.ownedRoots])],
+		phase: "applying"
+	});
 
-	writePendingReceipt(input.repoRoot, { ...receipt, phase: "applying" });
-	applyChanges({ changes, ownedRoots: plan.ownedRoots, repoRoot: input.repoRoot, sealedOwnedRoots });
-	writePendingReceipt(input.repoRoot, { ...receipt, phase: "applied" });
+	applyChanges({
+		changes,
+		ownedRoots: plan.ownedRoots,
+		recordedOwnedRoots: recorded.ownedRoots,
+		repoRoot: input.repoRoot
+	});
+
+	writePendingReceipt(input.repoRoot, {
+		artifacts,
+		generationFingerprint: plan.fingerprint,
+		ownedRoots: plan.ownedRoots,
+		phase: "applied"
+	});
 
 	return { changes };
 }

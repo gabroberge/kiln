@@ -57,7 +57,7 @@ Records the generated files as accepted in `kiln.lock`, with the checksum of eac
 
 - no generation was applied for the current resources and plugins, or the last one was interrupted
 - a generated file is missing, is not a regular file, or lost its ownership marker
-- a generated file that is no longer part of the generation is still present
+- a file under an owned root carries the ownership marker but is not part of the generation
 
 ### `kiln check`
 

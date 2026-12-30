@@ -3,19 +3,20 @@ import path from "node:path";
 
 import { writeFileAtomic } from "./atomic-write.ts";
 import type { DesiredState } from "./desired-state.ts";
-import { listLeftoverFiles } from "./owned-files.ts";
 import { hasOwnershipMarker } from "./ownership-marker.ts";
 import { describeSymlink, ensureRepoDirectory, inspectRepoPath } from "./path-inspection.ts";
 import type { GeneratedFile } from "./plugin.ts";
+import type { RecordedArtifacts } from "./recorded-artifacts.ts";
 import { assertWithinOwnedRoots, canonicalRepoPath } from "./repo-path.ts";
+import { compareText } from "./text-order.ts";
 
 export interface ApplyInput {
 	changes: readonly ArtifactChange[];
 	/** Owned roots of the desired state being applied. */
 	ownedRoots: readonly string[];
+	/** Owned roots of the recorded artifacts, where obsolete ones may still be deleted. */
+	recordedOwnedRoots: readonly string[];
 	repoRoot: string;
-	/** Owned roots of the last sealed state, where leftovers may still be deleted. */
-	sealedOwnedRoots: readonly string[];
 }
 
 export type ArtifactChange = ArtifactMutation | UnchangedArtifact;
@@ -36,9 +37,8 @@ export interface DeleteArtifact {
 
 export interface ReconcileInput {
 	desired: DesiredState;
+	recorded: RecordedArtifacts;
 	repoRoot: string;
-	/** Owned roots of the last sealed state: a root a plugin no longer declares is still searched for leftovers. */
-	sealedOwnedRoots: readonly string[];
 }
 
 export interface UnchangedArtifact {
@@ -62,7 +62,7 @@ export interface UpdateArtifact {
  * Another process can still replace a path between that last look and the rename or unlink.
  */
 export function applyChanges(input: ApplyInput): void {
-	const deletableRoots = [...input.ownedRoots, ...input.sealedOwnedRoots];
+	const deletableRoots = [...input.ownedRoots, ...input.recordedOwnedRoots];
 
 	for (const change of input.changes) {
 		if (change.kind === "unchanged") {
@@ -87,20 +87,22 @@ export function pendingMutations(changes: readonly ArtifactChange[]): ArtifactMu
 
 /**
  * Compares an admitted desired state with the working tree, without writing anything. Desired
- * files come first, in path order, then the deletions: files under the current or last-sealed
- * owned roots that carry the marker and are no longer desired.
+ * files come first, in path order, then the deletions: recorded artifacts that are no longer
+ * desired and still carry the marker. A marked file Kiln has no record of is never deleted.
  *
  * Fails when a desired path is occupied by anything other than a file Kiln generated.
  */
 export function reconcile(input: ReconcileInput): ArtifactChange[] {
 	const changes: ArtifactChange[] = input.desired.files.map((file) => compareWithDisk(input.repoRoot, file));
 	const desiredPaths = new Set(input.desired.files.map((file) => file.relativePath));
-	const searchedRoots = [...input.desired.ownedRoots, ...input.sealedOwnedRoots];
+	const obsoletePaths = input.recorded.paths.filter((relativePath) => !desiredPaths.has(relativePath));
 
-	for (const relativePath of listLeftoverFiles(input.repoRoot, searchedRoots, desiredPaths)) {
-		const previous = fs.readFileSync(absolutePathOf(input.repoRoot, relativePath), "utf8");
+	for (const relativePath of [...new Set(obsoletePaths)].sort(compareText)) {
+		const previous = readDeletableFile(input.repoRoot, relativePath);
 
-		changes.push({ kind: "delete", previous, relativePath });
+		if (previous !== undefined) {
+			changes.push({ kind: "delete", previous, relativePath });
+		}
 	}
 
 	return changes;
@@ -125,9 +127,29 @@ function compareWithDisk(repoRoot: string, file: GeneratedFile): ArtifactChange 
 }
 
 function deleteOwnedFile(repoRoot: string, relativePath: string): void {
-	if (readOwnedFile(repoRoot, relativePath) !== undefined) {
+	if (readDeletableFile(repoRoot, relativePath) !== undefined) {
 		fs.unlinkSync(absolutePathOf(repoRoot, relativePath));
 	}
+}
+
+/**
+ * Contents of a recorded artifact that may be deleted: a regular file that still carries the
+ * marker. Anything else at the path is no longer Kiln's and is left alone.
+ */
+function readDeletableFile(repoRoot: string, relativePath: string): string | undefined {
+	const inspection = inspectRepoPath(repoRoot, relativePath);
+
+	if (inspection.status !== "file") {
+		return undefined;
+	}
+
+	const contents = fs.readFileSync(inspection.absolutePath, "utf8");
+
+	if (!hasOwnershipMarker(contents)) {
+		return undefined;
+	}
+
+	return contents;
 }
 
 /**

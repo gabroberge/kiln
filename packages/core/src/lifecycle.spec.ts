@@ -180,13 +180,32 @@ describe("generation lifecycle", () => {
 			expect(tree("docs")).toStrictEqual(["docs/README.md"]);
 		});
 
-		it("does not look for leftovers under a root that was never sealed", () => {
+		it("deletes the files of the last generation even when it was never sealed", () => {
 			expect.assertions(1);
 
 			generate(project([book], [rooted("docs")]));
 			generate(project([book], [rooted("pages")]));
 
-			expect(exists("docs/Book.md")).toBe(true);
+			expect(exists("docs/Book.md")).toBe(false);
+		});
+
+		it("never deletes a marked file it did not generate, even inside an owned root", () => {
+			expect.assertions(2);
+
+			const template = markedFile("", "A template for generated notes.\n").contents;
+
+			generate(project([book, author]));
+			seal(project([book, author]));
+			writeFiles(repo, { "notes/template.md": template });
+
+			const shrunk = generate(project([book]));
+
+			expect(kinds(shrunk.changes)).toStrictEqual([
+				"unchanged notes/book.md",
+				"update notes/index.md",
+				"delete notes/author.md"
+			]);
+			expect(read("notes/template.md")).toBe(template);
 		});
 
 		it("leaves the receipt untouched when the plan fails", () => {
@@ -464,7 +483,7 @@ describe("generation lifecycle", () => {
 			writeFiles(repo, { "notes/loan.md": markedFile("", "# Loan\n").contents });
 
 			expect(() => seal(input)).toThrow(
-				'Cannot seal: generated file "notes/loan.md" is no longer part of the generation'
+				'Cannot seal: "notes/loan.md" carries the ownership marker but is not part of the generation'
 			);
 		});
 

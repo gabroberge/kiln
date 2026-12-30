@@ -64,7 +64,7 @@ function assertNoLeftovers(repoRoot: string, searchedRoots: readonly string[], d
 
 	if (leftover !== undefined) {
 		throw new Error(
-			`Cannot seal: generated file "${leftover}" is no longer part of the generation. Run "kiln generate" again.`
+			`Cannot seal: "${leftover}" carries the ownership marker but is not part of the generation. Run "kiln generate" again, or remove the file if it is still there.`
 		);
 	}
 }
