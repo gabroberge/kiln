@@ -9,8 +9,34 @@ const testsFromSpecsOnly: RuleMatcherFn = ({ fromFilePath, to }) => {
 	return fromFilePath.endsWith(".spec.ts") || fromFilePath.endsWith(".e2e-spec.ts");
 };
 
+/** The subsystems of core, each with the subsystems it may import. A subsystem never imports one that is not listed. */
+const coreLayers: Record<string, string[]> = {
+	authoring: ["shared", "filesystem", "resource", "plugin", "generator"],
+	filesystem: ["shared"],
+	generator: ["shared", "filesystem", "resource", "plugin"],
+	operations: ["shared", "filesystem", "resource", "plugin", "sealed-state", "planning"],
+	planning: ["shared", "filesystem", "resource", "plugin", "sealed-state", "generator"],
+	plugin: ["shared", "resource"],
+	project: ["shared", "resource", "plugin", "planning"],
+	resource: ["shared", "filesystem"],
+	"sealed-state": ["shared", "filesystem"],
+	shared: []
+};
+
+const coreLayerRules = Object.fromEntries(
+	Object.entries(coreLayers).map(([layer, imports]) => [
+		`layer:${layer}`,
+		[...imports.map((imported) => `layer:${imported}`), testsFromSpecsOnly]
+	])
+);
+
+const coreLayerModules = Object.fromEntries(
+	Object.keys(coreLayers).map((layer) => [`packages/<package>/src/${layer}`, ["package:<package>", `layer:${layer}`]])
+);
+
 export const config: SheriffConfig = {
 	depRules: {
+		...coreLayerRules,
 		"package:cli": ["package:cli", "package:core", testsFromSpecsOnly],
 		"package:core": ["package:core", testsFromSpecsOnly],
 		root: ["package:*"],
@@ -23,12 +49,12 @@ export const config: SheriffConfig = {
 		core: "./packages/core/src/index.ts"
 	},
 	modules: {
+		...coreLayerModules,
 		"packages/<package>": "package:<package>",
 		"packages/<package>/src": "package:<package>",
 		"packages/<package>/src/commands": "package:<package>",
 		"packages/<package>/src/commands/<group>": "package:<package>",
 		"packages/<package>/src/fixtures": "test:<package>",
-		"packages/<package>/src/shared": "package:<package>",
 		"packages/<package>/src/testing": "test:<package>"
 	}
 };
