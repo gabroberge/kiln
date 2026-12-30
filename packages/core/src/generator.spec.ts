@@ -183,6 +183,22 @@ describe("generator", () => {
 
 			expect(createGenerator([roots]).ownedRoots(context as never)).toStrictEqual(["docs/api", "src/generated"]);
 		});
+
+		it("lets an owned root follow a concern", () => {
+			expect.assertions(1);
+
+			const roots = inline((registry) => {
+				registry.ownedRoot(({ concerns }) => [concerns.require(NAMING).fileName("Notes")]);
+			});
+			const context = {
+				repoRoot: "/work/project",
+				resources: createResourceCollection([]),
+				srcRoot: "/work/project/src",
+				validated: undefined
+			};
+
+			expect(createGenerator([namingPlugin(), roots]).ownedRoots(context as never)).toStrictEqual(["notes"]);
+		});
 	});
 
 	describe("validate", () => {

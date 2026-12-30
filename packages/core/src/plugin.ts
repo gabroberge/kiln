@@ -60,7 +60,13 @@ export interface GenerationScopedUnit {
  */
 export type GenerationUnit = GenerationScopedUnit | ResourceScopedUnit;
 
-export interface OwnedRootContext {
+export interface OwnedRootContext extends OwnedRootInput {
+	capabilities: Capabilities;
+	concerns: Concerns;
+}
+
+/** The part of an {@link OwnedRootContext} that changes from one generation to the next. */
+export interface OwnedRootInput {
 	repoRoot: string;
 	resources: ResourceCollection;
 	srcRoot: string;

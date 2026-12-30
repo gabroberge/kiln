@@ -81,6 +81,7 @@ export type {
 	GenerationScopedUnit,
 	GenerationUnit,
 	OwnedRootContext,
+	OwnedRootInput,
 	OwnedRootLocator,
 	Plugin,
 	PluginIdentity,
