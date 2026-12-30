@@ -1,0 +1,41 @@
+{
+	"name": "@kiln/plugin-relational",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Kiln plugin that describes resources as relational tables for the persistence plugins",
+	"keywords": [
+		"code-generation",
+		"database",
+		"kiln",
+		"orm"
+	],
+	"homepage": "https://github.com/gabroberge/kiln#readme",
+	"bugs": "https://github.com/gabroberge/kiln/issues",
+	"license": "MIT",
+	"author": "Gabriel Roberge",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/gabroberge/kiln.git"
+	},
+	"type": "module",
+	"main": "./dist/index.mjs",
+	"types": "./src/index.ts",
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"import": "./dist/index.mjs",
+			"default": "./dist/index.mjs"
+		}
+	},
+	"scripts": {
+		"build": "tsdown",
+		"lint": "eslint \"src/**/*.ts\"",
+		"test": "vitest run",
+		"test:coverage": "vitest run --coverage && bash ../../scripts/coverage-relative.sh",
+		"typecheck": "tsc -p tsconfig.json --noEmit"
+	},
+	"dependencies": {
+		"@kiln/core": "workspace:*",
+		"arktype": "^3.0.11"
+	}
+}
