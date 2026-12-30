@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { sha256 } from "./checksum.ts";
 import type { DesiredState } from "./desired-state.ts";
 import { admitDesiredState } from "./desired-state.ts";
 import { validateEach } from "./diagnostics.ts";
@@ -10,7 +11,7 @@ import { generationFingerprint, generationInputKey } from "./generation-identity
 import type { Generator } from "./generator.ts";
 import { createGenerator } from "./generator.ts";
 import { toJsonValue } from "./json.ts";
-import { runPipeline } from "./pipeline.ts";
+import { locateOwnedRoots, runPipeline } from "./pipeline.ts";
 import type { Plugin } from "./plugin.ts";
 import { canonicalRepoPath, toRepoPath } from "./repo-path.ts";
 import type { ResourceCollection } from "./resource-collection.ts";
@@ -20,6 +21,7 @@ import type { ResourceSchema } from "./resource-schema.ts";
 import { parseResourceSchema } from "./resource-schema.ts";
 import { normalizeResource } from "./resource.ts";
 import type { ValidatedResources } from "./schema-handles.ts";
+import { sameMembers } from "./string-sets.ts";
 
 /** A desired state with its fingerprint and everything that was built to compute it. */
 export interface GenerationPlan extends DesiredState {
@@ -79,8 +81,9 @@ export function planGeneration(input: PlanInput): GenerationPlan {
 
 /**
  * Plans for the working tree, where speed matters more than recomputation: a cached desired
- * state for the same inputs replaces validation, derivation and emission. A cached state is
- * admitted like a fresh one, and a fresh one is stored for the next run.
+ * state for the same inputs replaces derivation and emission. The resources are still validated,
+ * and where Kiln may write is still decided by the plugins: a cached state is used only if its
+ * owned roots are the ones they declare now. A fresh state is stored for the next run.
  *
  * Sealing and checking must use {@link planGeneration}: what they record or verify is never
  * taken from the cache.
@@ -90,7 +93,7 @@ export function planWorkspaceGeneration(input: PlanInput): WorkspacePlan {
 	const key = generationInputKey(prepared.inputs);
 	const cached = readGenerationCache(input.repoRoot, key);
 
-	if (cached !== undefined) {
+	if (cached !== undefined && sameMembers(cached.ownedRoots, declaredOwnedRoots(input.repoRoot, prepared))) {
 		return { ...cached, cacheHit: true, fingerprint: fingerprintOf(prepared.inputs, cached) };
 	}
 
@@ -111,10 +114,18 @@ function computeDesiredState(repoRoot: string, prepared: PreparedGeneration): Co
 	return { desired: admitDesiredState(repoRoot, result), validated: result.validated };
 }
 
+function declaredOwnedRoots(repoRoot: string, prepared: PreparedGeneration): string[] {
+	return locateOwnedRoots(prepared.generator, {
+		repoRoot,
+		resources: prepared.resources,
+		srcRoot: prepared.srcRoot
+	});
+}
+
 function fingerprintOf(inputs: GenerationInputs, desired: DesiredState): string {
 	return generationFingerprint({
 		...inputs,
-		artifactPaths: desired.files.map((file) => file.relativePath),
+		artifacts: desired.files.map((file) => ({ checksum: sha256(file.contents), path: file.relativePath })),
 		ownedRoots: desired.ownedRoots
 	});
 }

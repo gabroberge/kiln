@@ -26,7 +26,8 @@ export interface SealIntent {
  * Decides whether the current intent may be sealed. Sealing records disk bytes as accepted, so
  * a new intent is accepted only on proof that a generation for exactly that intent ran to
  * completion: a matching `applied` receipt. Resealing an unchanged intent needs no receipt,
- * which is what lets a formatter run between `generate` and `seal`.
+ * which is what lets a formatter run between `generate` and `seal`; but a receipt for another
+ * intent means the tree was generated for something else since, and refuses it.
  *
  * A receipt still `applying` refuses every seal: the tree may be half-written.
  */
@@ -44,6 +45,10 @@ export function admitSeal(input: SealAdmissionInput): SealAdmission {
 	}
 
 	if (input.sealed.generationFingerprint === input.intent.generationFingerprint) {
+		if (input.pending !== undefined) {
+			requireReceiptFor(input.pending, input.intent);
+		}
+
 		return "unchanged-intent";
 	}
 
@@ -66,6 +71,10 @@ function requireMatchingReceipt(pending: PendingReceipt | undefined, intent: Sea
 		throw new Error('Cannot seal: no generation was applied for the current intent. Run "kiln generate" first.');
 	}
 
+	requireReceiptFor(pending, intent);
+}
+
+function requireReceiptFor(pending: PendingReceipt, intent: SealIntent): void {
 	if (!receiptMatchesIntent(pending, intent)) {
 		throw new Error(
 			'Cannot seal: the last applied generation does not match the current intent. Run "kiln generate" again.'

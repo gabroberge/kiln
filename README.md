@@ -2,7 +2,7 @@
 
 Kiln generates files from resource definitions. A resource is a YAML document that describes one thing in your project: its fields, their constraints, and whatever else your plugins need to know. Plugins turn the validated resources into files; Kiln decides what to write, what to delete, and what it is allowed to touch.
 
-Kiln itself generates nothing. It has no knowledge of a language, a framework or a database: everything that ends up in a generated file comes from a plugin.
+Kiln itself generates nothing. Its built-in vocabulary describes entities, their fields and their enums; it has no knowledge of a language, a framework or a database, and everything that ends up in a generated file comes from a plugin.
 
 What Kiln takes care of:
 

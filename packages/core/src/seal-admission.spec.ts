@@ -46,7 +46,6 @@ describe("seal admission", () => {
 			["nothing", "applied for this intent", "first-seal"],
 			["this intent", "none", "unchanged-intent"],
 			["this intent", "applied for this intent", "unchanged-intent"],
-			["this intent", "applied for another intent", "unchanged-intent"],
 			["another intent", "applied for this intent", "advancing-intent"]
 		])("with %s sealed and a receipt %s, admits as %s", (sealed, pending, admission) => {
 			expect.assertions(1);
@@ -59,6 +58,7 @@ describe("seal admission", () => {
 			["nothing", "applied for another intent", MISMATCH],
 			["nothing", "applying this intent", INTERRUPTED],
 			["nothing", "applying another intent", INTERRUPTED],
+			["this intent", "applied for another intent", MISMATCH],
 			["this intent", "applying this intent", INTERRUPTED],
 			["this intent", "applying another intent", INTERRUPTED],
 			["another intent", "none", NOT_APPLIED],

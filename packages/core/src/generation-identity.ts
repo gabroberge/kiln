@@ -5,6 +5,12 @@ import type { PluginIdentity } from "./plugin.ts";
 import type { TemplateChecksum } from "./templates.ts";
 import { compareText } from "./text-order.ts";
 
+export interface ArtifactIdentity {
+	/** SHA-256 of the emitted contents. */
+	checksum: string;
+	path: string;
+}
+
 /** Everything the desired state is a function of. */
 export interface GenerationInputs {
 	abi: number;
@@ -21,7 +27,7 @@ export interface GenerationInputs {
 
 /** The inputs of a generation together with the shape of what it produces. */
 export interface GenerationIntent extends GenerationInputs {
-	artifactPaths: readonly string[];
+	artifacts: readonly ArtifactIdentity[];
 	ownedRoots: readonly string[];
 }
 
@@ -31,12 +37,17 @@ export interface SchemaInput {
 	sourceFile: string;
 }
 
-/** Identifies an intent. Two generations with the same fingerprint target the same artifact set. */
+/**
+ * Identifies an intent: the inputs and what they produce. Two generations with the same
+ * fingerprint want the same bytes at the same paths.
+ */
 export function generationFingerprint(intent: GenerationIntent): string {
 	return sha256(
 		canonicalJson({
 			...canonicalInputs(intent),
-			artifactPaths: sorted(intent.artifactPaths),
+			artifacts: intent.artifacts
+				.map((artifact) => ({ checksum: artifact.checksum, path: artifact.path }))
+				.sort((left, right) => compareText(left.path, right.path)),
 			ownedRoots: sorted(intent.ownedRoots)
 		})
 	);
@@ -47,7 +58,10 @@ export function generationInputKey(inputs: GenerationInputs): string {
 	return sha256(canonicalJson(canonicalInputs(inputs)));
 }
 
-/** Everything but the plugins is ordered here, so that discovery and registration order do not matter. */
+/**
+ * Everything but the plugins is ordered here, so that discovery and registration order do not
+ * matter. A schema keeps the key order of its file: plugins see that order and may emit in it.
+ */
 function canonicalInputs(inputs: GenerationInputs): Record<string, JsonValue> {
 	return {
 		abi: inputs.abi,
@@ -55,7 +69,7 @@ function canonicalInputs(inputs: GenerationInputs): Record<string, JsonValue> {
 		plugins: inputs.plugins.map((plugin) => ({ identity: plugin.identity, name: plugin.name })),
 		schemaHandleIds: sorted(inputs.schemaHandleIds),
 		schemas: inputs.schemas
-			.map((input) => ({ schema: input.schema, sourceFile: input.sourceFile }))
+			.map((input) => ({ schema: JSON.stringify(input.schema), sourceFile: input.sourceFile }))
 			.sort((left, right) => compareText(left.sourceFile, right.sourceFile)),
 		srcRoot: inputs.srcRoot,
 		templates: inputs.templates

@@ -374,6 +374,44 @@ describe("generation lifecycle", () => {
 			);
 		});
 
+		it("refuses a tree generated for another intent after the resources went back to the sealed one", () => {
+			expect.assertions(3);
+
+			const sealed = project([book]);
+
+			generate(sealed);
+			seal(sealed);
+			generate(project([resourceDocument("Book", { ...noted, summary: "Rewritten." })]));
+
+			expect(() => seal(sealed)).toThrow(
+				"Cannot seal: the last applied generation does not match the current intent"
+			);
+
+			generate(sealed);
+
+			expect(seal(sealed).admission).toBe("unchanged-intent");
+			expect(check(sealed).ok).toBe(true);
+		});
+
+		it("refuses a generation whose files are not the ones a fresh plan emits", () => {
+			expect.assertions(1);
+
+			const input = project([book]);
+
+			generate(input);
+
+			const [entry = ""] = fs.readdirSync(path.join(repo, ".kiln/cache"));
+			const entryPath = path.join(repo, ".kiln/cache", entry);
+
+			fs.writeFileSync(entryPath, fs.readFileSync(entryPath, "utf8").replace("Described.", "Tampered."));
+			fs.rmSync(path.join(repo, "notes"), { recursive: true });
+			generate(input);
+
+			expect(() => seal(input)).toThrow(
+				"Cannot seal: the last applied generation does not match the current intent"
+			);
+		});
+
 		it.each([
 			[
 				"is missing",

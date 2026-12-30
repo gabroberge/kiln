@@ -29,7 +29,7 @@
 			"path": "src/generated/loan.ts"
 		}
 	],
-	"generationFingerprint": "e19bac09ee429e334c8a44df7ba5089be2a9ce81db64717ba3eeb33184494ae1",
+	"generationFingerprint": "194398e59af50198eb8624c0e14b9dfe7f80d75934ce721fc80a4606b56c06ee",
 	"ownedRoots": [
 		"docs/resources",
 		"src/generated"

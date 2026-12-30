@@ -25,10 +25,13 @@ export interface PipelineResult {
  * derived or emitted unless the whole set is valid, and the diagnostics of every invalid
  * resource are reported together.
  */
+/** Validates every resource and returns the roots the plugins declare for them, without deriving or emitting. */
+export function locateOwnedRoots(generator: Generator, input: PipelineInput): string[] {
+	return ownedRootsOf(generator, input, validateAll(generator, input.resources));
+}
+
 export function runPipeline(generator: Generator, input: PipelineInput): PipelineResult {
-	const validated = collectValidatedResources(
-		validateEach(input.resources.all(), (resource) => generator.validate(resource))
-	);
+	const validated = validateAll(generator, input.resources);
 	const derivations = new Map<string, Derivations>();
 
 	for (const resource of input.resources.all()) {
@@ -51,12 +54,18 @@ export function runPipeline(generator: Generator, input: PipelineInput): Pipelin
 		validated
 	});
 
-	const ownedRoots = generator.ownedRoots({
+	return { files, ownedRoots: ownedRootsOf(generator, input, validated), validated };
+}
+
+function ownedRootsOf(generator: Generator, input: PipelineInput, validated: ValidatedResources): string[] {
+	return generator.ownedRoots({
 		repoRoot: input.repoRoot,
 		resources: input.resources,
 		srcRoot: input.srcRoot,
 		validated
 	});
+}
 
-	return { files, ownedRoots, validated };
+function validateAll(generator: Generator, resources: ResourceCollection): ValidatedResources {
+	return collectValidatedResources(validateEach(resources.all(), (resource) => generator.validate(resource)));
 }

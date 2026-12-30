@@ -30,7 +30,10 @@ function inputs(overrides: Partial<GenerationInputs> = {}): GenerationInputs {
 function intent(overrides: Partial<GenerationIntent> = {}): GenerationIntent {
 	return {
 		...inputs(),
-		artifactPaths: ["docs/author.md", "docs/book.md"],
+		artifacts: [
+			{ checksum: "a".repeat(64), path: "docs/author.md" },
+			{ checksum: "b".repeat(64), path: "docs/book.md" }
+		],
 		ownedRoots: ["docs", "src/generated"],
 		...overrides
 	};
@@ -67,23 +70,26 @@ describe("generation identity", () => {
 			expect(generationInputKey(shuffled)).toBe(generationInputKey(base));
 		});
 
-		it("does not depend on key order inside a schema or a plugin identity", () => {
+		it("does not depend on key order inside a plugin identity", () => {
 			expect.assertions(1);
 
 			const identity = { flavor: "plain", version: 1 };
+			const left = inputs({ plugins: [{ identity, name: "types" }] });
+			const right = inputs({ plugins: [{ identity: withReversedKeys(identity), name: "types" }] });
+
+			expect(generationInputKey(left)).toBe(generationInputKey(right));
+		});
+
+		it("changes with the key order of a schema, which plugins can observe", () => {
+			expect.assertions(1);
+
 			const schema = { entity: "Book", generate: {} };
-
-			const left = inputs({
-				plugins: [{ identity, name: "types" }],
-				schemas: [{ schema, sourceFile: "resources/book.yaml" }]
-			});
-
+			const left = inputs({ schemas: [{ schema, sourceFile: "resources/book.yaml" }] });
 			const right = inputs({
-				plugins: [{ identity: withReversedKeys(identity), name: "types" }],
 				schemas: [{ schema: withReversedKeys(schema), sourceFile: "resources/book.yaml" }]
 			});
 
-			expect(generationInputKey(left)).toBe(generationInputKey(right));
+			expect(generationInputKey(left)).not.toBe(generationInputKey(right));
 		});
 
 		it.each<[string, Partial<GenerationInputs>]>([
@@ -124,13 +130,13 @@ describe("generation identity", () => {
 			expect(generationFingerprint(intent())).not.toBe(generationInputKey(inputs()));
 		});
 
-		it("does not depend on the order of artifact paths and owned roots", () => {
+		it("does not depend on the order of artifacts and owned roots", () => {
 			expect.assertions(1);
 
 			const base = intent();
 
 			const shuffled = intent({
-				artifactPaths: reversed(base.artifactPaths),
+				artifacts: reversed(base.artifacts),
 				ownedRoots: reversed(base.ownedRoots)
 			});
 
@@ -139,7 +145,16 @@ describe("generation identity", () => {
 
 		it.each<[string, Partial<GenerationIntent>]>([
 			["an input", { abi: 2 }],
-			["the artifact paths", { artifactPaths: ["docs/author.md"] }],
+			["the artifact paths", { artifacts: [{ checksum: "a".repeat(64), path: "docs/author.md" }] }],
+			[
+				"the contents of an artifact",
+				{
+					artifacts: [
+						{ checksum: "a".repeat(64), path: "docs/author.md" },
+						{ checksum: "c".repeat(64), path: "docs/book.md" }
+					]
+				}
+			],
 			["the owned roots", { ownedRoots: ["docs"] }]
 		])("changes with %s", (_label, overrides) => {
 			expect.assertions(1);
