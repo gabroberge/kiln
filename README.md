@@ -1,1 +1,105 @@
-# kiln
+# Kiln
+
+Kiln generates files from resource definitions. A resource is a YAML document that describes one thing in your project: its fields, their constraints, and whatever else your plugins need to know. Plugins turn the validated resources into files; Kiln decides what to write, what to delete, and what it is allowed to touch.
+
+Kiln itself generates nothing. It has no knowledge of a language, a framework or a database: everything that ends up in a generated file comes from a plugin.
+
+What Kiln takes care of:
+
+- validating every resource before anything is generated
+- computing the full set of files in memory, then reconciling it with the working tree
+- overwriting and deleting only files that carry its ownership marker, inside directories a plugin declared
+- recording the accepted state in `kiln.lock`, so that CI can verify that generated files are up to date and unmodified
+
+## Status
+
+Kiln is under development and is not published to npm yet. To try it, clone this repository:
+
+```sh
+bun install
+bun run build
+```
+
+It requires Node.js 26 or later and Bun.
+
+## Quick start
+
+A Kiln project has a `kiln.config.mts` at its root, which lists the plugins and says where the resource files are. This is the one of the [library example](./examples/library):
+
+```ts
+import type { KilnConfig } from "@kiln/core";
+import { defineKilnConfig } from "@kiln/core";
+
+import { docsPlugin } from "./src/plugins/docs.ts";
+import { layoutPlugin } from "./src/plugins/layout.ts";
+import { referencesPlugin } from "./src/plugins/references.ts";
+import { typescriptPlugin } from "./src/plugins/typescript.ts";
+
+const config: KilnConfig = defineKilnConfig({
+	plugins: [layoutPlugin(), referencesPlugin(), typescriptPlugin(), docsPlugin()],
+	schemas: "resources",
+	srcRoot: "src"
+});
+
+export default config;
+```
+
+One of its resource files, `resources/author.yaml`:
+
+```yaml
+entity: Author
+description: A person who wrote at least one book of the catalogue.
+identity:
+    id: true
+fields:
+    name:
+        type: string
+        required: true
+        maxLength: 120
+        validate:
+            - notBlank
+    bornIn:
+        type: integer
+        nullable: true
+        validate:
+            - min: 1000
+generate:
+    docs: true
+    types: true
+```
+
+The commands:
+
+```sh
+kiln diff       # preview what would be created, updated and deleted
+kiln generate   # write it
+kiln seal       # record the generated files in kiln.lock
+kiln check      # verify the working tree against kiln.lock, for CI
+```
+
+## Documentation
+
+- [Architecture](./docs/architecture.md): how a generation works and what Kiln guarantees
+- [Writing plugins](./docs/plugins.md)
+- [Reference](./docs/reference.md): configuration, resource files, commands, and the files Kiln writes
+
+## Packages
+
+| Package                         | Contents                      |
+| ------------------------------- | ----------------------------- |
+| [`@kiln/core`](./packages/core) | The engine and the plugin API |
+| [`@kiln/cli`](./packages/cli)   | The `kiln` command            |
+
+## Development
+
+```sh
+bun run build
+bun run test
+bun run lint
+bun run typecheck
+bun run format
+```
+
+## License
+
+MIT
