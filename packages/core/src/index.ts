@@ -24,4 +24,31 @@ export {
 	isWithinOwnedRoots,
 	toRepoPath
 } from "./repo-path.ts";
+export type { ResourceCollection } from "./resource-collection.ts";
+export { createResourceCollection } from "./resource-collection.ts";
+export type { ResourceDocument } from "./resource-discovery.ts";
+export { discoverResourceDocuments } from "./resource-discovery.ts";
+export type {
+	EnumSpec,
+	FieldSpec,
+	FieldType,
+	ResourceIdentity,
+	ResourceSchema,
+	SchemaFailure,
+	SchemaOrigin,
+	SchemaOutcome,
+	SchemaSuccess,
+	ValidatorSpec
+} from "./resource-schema.ts";
+export {
+	applySchema,
+	constraintNameOf,
+	enumSpecType,
+	fieldSpecType,
+	parseResourceSchema,
+	resourceIdentityType,
+	resourceSchemaType
+} from "./resource-schema.ts";
+export type { Resource, ResourceOrigin, ResourceSource } from "./resource.ts";
+export { normalizeResource } from "./resource.ts";
 export { compareText } from "./text-order.ts";
