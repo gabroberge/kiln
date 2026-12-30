@@ -1,6 +1,6 @@
 import type { Resource, ResourceSchema } from "../index.ts";
-import type { ResourceDocument } from "../resource-discovery.ts";
-import { normalizeResource } from "../resource.ts";
+import type { ResourceDocument } from "../resource/index.ts";
+import { normalizeResource } from "../resource/index.ts";
 
 /** An unparsed document for `entity`, as discovery would return it. */
 export function resourceDocument(entity: string, overrides: Readonly<Record<string, unknown>> = {}): ResourceDocument {

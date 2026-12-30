@@ -1,14 +1,19 @@
-export type { KilnConfig } from "./config.ts";
-export { defineKilnConfig } from "./config.ts";
-export type { Constraint, ConstraintAmendment, Constraints } from "./constraints.ts";
-export { defineConstraint } from "./constraints.ts";
-export type { Derivation, Derivations, DerivationScope, DerivationSpec } from "./derivations.ts";
-export { defineDerivation } from "./derivations.ts";
-export type { JsonObject, JsonPrimitive, JsonValue } from "./json.ts";
-export { GENERATED_CODE_MARKER } from "./ownership-marker.ts";
+export type { KilnConfig } from "./project/index.ts";
+export { defineKilnConfig } from "./project/index.ts";
 export type {
+	AuthoringPredicate,
+	AuthoringRequirement,
 	Capabilities,
+	Capability,
+	Concern,
 	Concerns,
+	Constraint,
+	ConstraintAmendment,
+	Constraints,
+	Derivation,
+	DerivationScope,
+	DerivationSpec,
+	Derivations,
 	DeriveContext,
 	DerivedResources,
 	GeneratedFile,
@@ -23,31 +28,47 @@ export type {
 	PluginRegistry,
 	ResourceEmitContext,
 	ResourceGate,
+	ResourceSchemaHandle,
 	ResourceScopedUnit,
 	ResourceSetValidationContext,
 	ResourceSetValidator,
 	ResourceValidationContext,
 	ResourceValidator,
+	SemanticConstraint,
 	SemanticConstraintSpec,
+	SlotKey,
+	SlotKind,
+	SlotReader,
+	TemplateSpec,
+	Templates,
+	ValidatedResource,
+	ValidatedResources,
 	ValidationRule,
 	ValidationRuleArguments
-} from "./plugin.ts";
-export { composePlugins, generationUnit, resourceUnit } from "./plugin.ts";
-export type { ResourceCollection } from "./resource-collection.ts";
+} from "./plugin/index.ts";
+export {
+	composePlugins,
+	defineCapability,
+	defineConcern,
+	defineConstraint,
+	defineDerivation,
+	defineResourceSchema,
+	generationUnit,
+	resourceUnit,
+	templateFile
+} from "./plugin/index.ts";
+export type { JsonObject, JsonPrimitive, JsonValue } from "./shared/index.ts";
+export { GENERATED_CODE_MARKER } from "./filesystem/index.ts";
 export type {
 	EnumSpec,
 	FieldSpec,
 	FieldType,
+	Resource,
+	ResourceCollection,
 	ResourceIdentity,
+	ResourceOrigin,
 	ResourceSchema,
+	ResourceSource,
 	ValidatorSpec
-} from "./resource-schema.ts";
-export { constraintNameOf } from "./resource-schema.ts";
-export type { Resource, ResourceOrigin, ResourceSource } from "./resource.ts";
-export type { ResourceSchemaHandle, ValidatedResource, ValidatedResources } from "./schema-handles.ts";
-export { defineResourceSchema } from "./schema-handles.ts";
-export type { AuthoringPredicate, AuthoringRequirement, SemanticConstraint } from "./semantic-constraints.ts";
-export type { Capability, Concern, SlotKey, SlotKind, SlotReader } from "./slots.ts";
-export { defineCapability, defineConcern } from "./slots.ts";
-export type { Templates, TemplateSpec } from "./templates.ts";
-export { templateFile } from "./templates.ts";
+} from "./resource/index.ts";
+export { constraintNameOf } from "./resource/index.ts";

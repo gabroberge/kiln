@@ -153,13 +153,6 @@ export default defineConfig(
 		extends: [sheriff.configs.all]
 	},
 	{
-		// Test helpers build engine values that a package's entry point does not expose.
-		files: ["packages/*/src/testing/**/*.ts"],
-		rules: {
-			"@softarc/sheriff/encapsulation": "off"
-		}
-	},
-	{
 		files: ["**/*.{spec,e2e-spec}.ts"],
 		plugins: { vitest },
 		extends: [vitest.configs.all],
