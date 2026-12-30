@@ -4,8 +4,9 @@ import type { DesiredState } from "./desired-state.ts";
 import { admitDesiredState } from "./desired-state.ts";
 import { validateEach } from "./diagnostics.ts";
 import { KILN_GENERATION_ABI } from "./generation-abi.ts";
+import { readGenerationCache, writeGenerationCache } from "./generation-cache.ts";
 import type { GenerationInputs } from "./generation-identity.ts";
-import { generationFingerprint } from "./generation-identity.ts";
+import { generationFingerprint, generationInputKey } from "./generation-identity.ts";
 import type { Generator } from "./generator.ts";
 import { createGenerator } from "./generator.ts";
 import { toJsonValue } from "./json.ts";
@@ -36,6 +37,17 @@ export interface PlanInput {
 	srcRoot: string;
 }
 
+export interface WorkspacePlan extends DesiredState {
+	/** True when the desired state came from the cache. */
+	cacheHit: boolean;
+	fingerprint: string;
+}
+
+interface ComputedGeneration {
+	desired: DesiredState;
+	validated: ValidatedResources;
+}
+
 interface ParsedDocument {
 	schema: ResourceSchema;
 	sourceFile: string;
@@ -54,26 +66,57 @@ interface PreparedGeneration {
  */
 export function planGeneration(input: PlanInput): GenerationPlan {
 	const prepared = prepareGeneration(input);
+	const computed = computeDesiredState(input.repoRoot, prepared);
 
+	return {
+		...computed.desired,
+		fingerprint: fingerprintOf(prepared.inputs, computed.desired),
+		generator: prepared.generator,
+		resources: prepared.resources,
+		validated: computed.validated
+	};
+}
+
+/**
+ * Plans for the working tree, where speed matters more than recomputation: a cached desired
+ * state for the same inputs replaces validation, derivation and emission. A cached state is
+ * admitted like a fresh one, and a fresh one is stored for the next run.
+ *
+ * Sealing and checking must use {@link planGeneration}: what they record or verify is never
+ * taken from the cache.
+ */
+export function planWorkspaceGeneration(input: PlanInput): WorkspacePlan {
+	const prepared = prepareGeneration(input);
+	const key = generationInputKey(prepared.inputs);
+	const cached = readGenerationCache(input.repoRoot, key);
+
+	if (cached !== undefined) {
+		return { ...cached, cacheHit: true, fingerprint: fingerprintOf(prepared.inputs, cached) };
+	}
+
+	const { desired } = computeDesiredState(input.repoRoot, prepared);
+
+	writeGenerationCache(input.repoRoot, key, desired);
+
+	return { ...desired, cacheHit: false, fingerprint: fingerprintOf(prepared.inputs, desired) };
+}
+
+function computeDesiredState(repoRoot: string, prepared: PreparedGeneration): ComputedGeneration {
 	const result = runPipeline(prepared.generator, {
-		repoRoot: input.repoRoot,
+		repoRoot,
 		resources: prepared.resources,
 		srcRoot: prepared.srcRoot
 	});
 
-	const desired = admitDesiredState(input.repoRoot, result);
+	return { desired: admitDesiredState(repoRoot, result), validated: result.validated };
+}
 
-	return {
-		...desired,
-		fingerprint: generationFingerprint({
-			...prepared.inputs,
-			artifactPaths: desired.files.map((file) => file.relativePath),
-			ownedRoots: desired.ownedRoots
-		}),
-		generator: prepared.generator,
-		resources: prepared.resources,
-		validated: result.validated
-	};
+function fingerprintOf(inputs: GenerationInputs, desired: DesiredState): string {
+	return generationFingerprint({
+		...inputs,
+		artifactPaths: desired.files.map((file) => file.relativePath),
+		ownedRoots: desired.ownedRoots
+	});
 }
 
 function parseDocument(repoRoot: string, document: ResourceDocument): ParsedDocument {

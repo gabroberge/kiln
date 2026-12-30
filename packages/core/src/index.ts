@@ -19,6 +19,7 @@ export type { EmitRun } from "./emit.ts";
 export { collectDerivedResources, emitArtifacts } from "./emit.ts";
 export { normalizeErrorMessage } from "./error-message.ts";
 export { KILN_GENERATION_ABI } from "./generation-abi.ts";
+export { generationCachePath, readGenerationCache, writeGenerationCache } from "./generation-cache.ts";
 export type { GenerationInputs, GenerationIntent, SchemaInput } from "./generation-identity.ts";
 export { generationFingerprint, generationInputKey } from "./generation-identity.ts";
 export type { Generator } from "./generator.ts";
@@ -37,8 +38,8 @@ export {
 } from "./path-inspection.ts";
 export type { PipelineInput, PipelineResult } from "./pipeline.ts";
 export { runPipeline } from "./pipeline.ts";
-export type { GenerationPlan, PlanInput } from "./planning.ts";
-export { planGeneration } from "./planning.ts";
+export type { GenerationPlan, PlanInput, WorkspacePlan } from "./planning.ts";
+export { planGeneration, planWorkspaceGeneration } from "./planning.ts";
 export type {
 	Capabilities,
 	Concerns,
