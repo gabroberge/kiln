@@ -67,5 +67,11 @@ function ownedRootsOf(generator: Generator, input: PipelineInput, validated: Val
 }
 
 function validateAll(generator: Generator, resources: ResourceCollection): ValidatedResources {
-	return collectValidatedResources(validateEach(resources.all(), (resource) => generator.validate(resource)));
+	const validated = collectValidatedResources(
+		validateEach(resources.all(), (resource) => generator.validate(resource))
+	);
+
+	generator.validateSet(resources, validated);
+
+	return validated;
 }

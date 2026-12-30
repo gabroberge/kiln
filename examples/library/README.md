@@ -5,7 +5,7 @@ A fictional library catalogue, generated with Kiln. It has three resources (`Aut
 | Plugin                                    | What it shows                                                                                                         |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | [layout](./src/plugins/layout.ts)         | A concern: where generated files go and how they are named. The other plugins read it.                                |
-| [references](./src/plugins/references.ts) | A schema extension (`references`) and a derivation that resolves it against the other resources.                      |
+| [references](./src/plugins/references.ts) | A schema extension (`references`), a check that every target exists, and a derivation the other plugins read.         |
 | [typescript](./src/plugins/typescript.ts) | A resource-scoped unit that renders a template into one interface per resource.                                       |
 | [docs](./src/plugins/docs.ts)             | A semantic constraint, field constraints with their documentation, and a generation-scoped unit that writes an index. |
 

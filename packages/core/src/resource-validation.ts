@@ -1,7 +1,7 @@
 import type { Constraints } from "./constraints.ts";
 import type { Diagnostic } from "./diagnostics.ts";
 import { ResourceValidationError } from "./diagnostics.ts";
-import type { Capabilities, ResourceValidator } from "./plugin.ts";
+import type { Capabilities, ResourceSetValidationContext, ResourceSetValidator, ResourceValidator } from "./plugin.ts";
 import { applySchema, constraintNameOf, resourceSchemaType } from "./resource-schema.ts";
 import type { Resource } from "./resource.ts";
 import type { ResourceSchemaHandle, ValidatedResource } from "./schema-handles.ts";
@@ -49,6 +49,35 @@ export function validateResource(resource: Resource, parts: ResourceValidationPa
 	}
 
 	return validated;
+}
+
+/**
+ * Runs the checks that involve several resources, on a set whose resources are each valid on
+ * their own. Every validator runs, and all their findings are thrown together.
+ */
+export function validateResourceSet(
+	validators: readonly ResourceSetValidator[],
+	context: Omit<ResourceSetValidationContext, "report">
+): void {
+	const diagnostics: Diagnostic[] = [];
+
+	function report(resource: Resource, message: string, field?: string): void {
+		const origin = { file: resource.source.file, resource: resource.entity };
+
+		if (field === undefined) {
+			diagnostics.push({ ...origin, message });
+		} else {
+			diagnostics.push({ ...origin, field, message });
+		}
+	}
+
+	for (const validate of validators) {
+		validate({ ...context, report });
+	}
+
+	if (diagnostics.length > 0) {
+		throw new ResourceValidationError(diagnostics);
+	}
 }
 
 function applyOverlays(resource: Resource, schemas: readonly ResourceSchemaHandle<unknown>[]): Map<string, unknown> {

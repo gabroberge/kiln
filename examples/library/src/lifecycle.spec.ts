@@ -152,7 +152,7 @@ describe("library example", () => {
 		});
 
 		it("refuses a reference to a resource that does not exist, and writes nothing", () => {
-			expect.assertions(3);
+			expect.assertions(4);
 
 			write("resources/book.yaml", read("resources/book.yaml").replace("to: Author", "to: Publisher"));
 
@@ -160,9 +160,29 @@ describe("library example", () => {
 
 			expect(generated.exitCode).toBe(1);
 			expect(generated.stderr).toBe(
-				'resources/book.yaml: reference "author" points to "Publisher", which is not a resource\n'
+				[
+					"resources/book.yaml",
+					'  Resource "Book":',
+					'  field "references.author":',
+					'    points to "Publisher", which is not a resource',
+					""
+				].join("\n")
 			);
 			expect(exists("src/generated")).toBe(false);
+			expect(kiln(project, "resource", "validate").stdout).toContain(
+				'points to "Publisher", which is not a resource'
+			);
+		});
+
+		it("refuses a reference to a resource that has no generated type", () => {
+			expect.assertions(2);
+
+			write("resources/author.yaml", read("resources/author.yaml").replace(/^\s+types: true\n/m, "\n"));
+
+			const validated = kiln(project, "resource", "validate");
+
+			expect(validated.exitCode).toBe(1);
+			expect(validated.stdout).toContain('needs "Author" to set generate.types');
 		});
 	});
 });

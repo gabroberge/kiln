@@ -179,5 +179,93 @@ describe("pipeline", () => {
 				expect(calls).toStrictEqual([]);
 			});
 		});
+
+		describe("checks across resources", () => {
+			const calls: string[] = [];
+			const linked = inline((registry) => {
+				registry.validateSet(({ report, resources }) => {
+					calls.push("validate set");
+
+					for (const resource of resources.all()) {
+						const target = resource["follows"];
+
+						if (typeof target === "string" && resources.get(target) === undefined) {
+							report(resource, `follows "${target}", which is not a resource`, "follows");
+						}
+					}
+				});
+				registry.validateSet(({ report, resources }) => {
+					if (resources.all().length > 2) {
+						report(resources.require("Author"), "too many resources");
+					}
+				});
+				registry.unit(
+					generationUnit("inline.recorded", () => {
+						calls.push("emit");
+
+						return [];
+					})
+				);
+			});
+
+			function diagnosticsOf(resources: readonly Resource[]): unknown {
+				try {
+					run([namingPlugin(), notesPlugin(), linked], resources);
+				} catch (caught) {
+					if (caught instanceof ResourceValidationError) {
+						return caught.diagnostics;
+					}
+
+					throw caught;
+				}
+
+				return [];
+			}
+
+			it("report the findings of every validator in one error, before anything is emitted", () => {
+				expect.assertions(2);
+
+				calls.length = 0;
+
+				const resources = [
+					testResource("Author"),
+					testResource("Book", { follows: "Series" }),
+					testResource("Loan", { follows: "Book" })
+				];
+
+				expect(diagnosticsOf(resources)).toStrictEqual([
+					{
+						field: "follows",
+						file: "resources/book.yaml",
+						message: 'follows "Series", which is not a resource',
+						resource: "Book"
+					},
+					{ file: "resources/author.yaml", message: "too many resources", resource: "Author" }
+				]);
+				expect(calls).toStrictEqual(["validate set"]);
+			});
+
+			it("let the run through when nothing is reported", () => {
+				expect.assertions(2);
+
+				calls.length = 0;
+
+				expect(
+					diagnosticsOf([testResource("Author"), testResource("Book", { follows: "Author" })])
+				).toStrictEqual([]);
+				expect(calls).toStrictEqual(["validate set", "emit"]);
+			});
+
+			it("do not run while a resource is invalid on its own", () => {
+				expect.assertions(2);
+
+				calls.length = 0;
+
+				const resources = [testResource("Author", { generate: { notes: true } }), testResource("Book")];
+
+				expect(diagnosticsOf(resources)).toHaveLength(1);
+				expect(calls).toStrictEqual([]);
+			});
+		});
 	});
 });

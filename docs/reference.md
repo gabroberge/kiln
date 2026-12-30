@@ -92,6 +92,8 @@ Shows which schema owns each key of a resource file, and the keys no schema decl
 
 Validates one resource file, or all of them. Each file is reported as `valid`, `unregistered` (it has keys no schema declares) or `invalid`. Exits with 1 unless every file is `valid`.
 
+Checks across resources always read every file, and run only once each file is valid on its own. With a name, the report is limited to that resource.
+
 ## Files Kiln writes
 
 | Path                 | Commit it? | Contents                           |

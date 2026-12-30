@@ -16,8 +16,8 @@ resource files ──► validate ──► derive ──► emit ──► desi
 
 1. **Discover.** Every `.yaml` or `.yml` file directly in the schemas directory is read and checked against the core vocabulary, then normalized into a frozen resource. Two files declaring the same entity are an error.
 2. **Register.** Each plugin registers what it contributes: schema extensions, concerns and capabilities, constraints, derivations, templates, generation units and owned roots. Everything is frozen once the last plugin has registered. A required concern or capability that nobody provides fails here.
-3. **Validate.** Every resource is checked against every schema extension, every semantic constraint and every plugin validator. All problems of all resources are reported together. Nothing is derived or emitted while one resource is invalid.
-4. **Derive.** Derivations compute values per resource, dependencies first. They see the whole resource set, which is how a plugin resolves a reference to another resource.
+3. **Validate.** Every resource is checked against every schema extension, every semantic constraint and every plugin validator. All problems of all resources are reported together. Once each resource is valid on its own, the checks plugins registered across resources run on the whole set, which is how a reference to a missing resource is refused. Nothing is derived or emitted while one resource is invalid.
+4. **Derive.** Derivations compute values per resource, dependencies first. They see the whole resource set.
 5. **Emit.** Generation units return files in memory. A resource-scoped unit runs once per resource, a generation-scoped unit once for the whole set. Units never touch the filesystem.
 6. **Admit.** The emitted set becomes the desired state only if every file carries the ownership marker, stays inside the repository and inside an owned root, and no two units produced the same path.
 
@@ -101,7 +101,6 @@ The same resources, plugins and templates produce the same files and the same fi
 ## Known limits
 
 - When a plugin's code changes without a new `generationIdentity`, `generate` keeps serving the cached result. `seal` then refuses it; change the identity or delete `.kiln/cache/`.
-- A validator sees one resource. A check across resources has to live in a derivation or a unit, where it stops at the first error and is not reported by `kiln resource validate`.
 - Kiln is developed and tested on Linux. On a case-insensitive filesystem, renaming a generated file to a path that differs only by case is not handled.
 - Marked files left under a directory that was never recorded as an owned root are not found.
 - Deleting generated files can leave empty directories behind.

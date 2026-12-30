@@ -109,7 +109,25 @@ registry.semanticConstraint({
 
 For anything else, `registry.validate(({ report, resource, validated }) => { ... })` registers a function that calls `report(message, field?)` for each problem. Validators run after every schema accepted the resource, and all reports are collected before the generation is refused.
 
-A validator sees one resource. A check that involves other resources belongs in a derivation, which sees them all.
+A validator sees one resource. A check that involves several, such as a reference to a resource that has to exist, is registered with `registry.validateSet`:
+
+```ts
+registry.validateSet(({ report, resources, validated }) => {
+	for (const resource of resources.all()) {
+		for (const reference of referencesOf(validated.require(resource.entity))) {
+			if (resources.get(reference.target) === undefined) {
+				report(
+					resource,
+					`points to "${reference.target}", which is not a resource`,
+					`references.${reference.name}`
+				);
+			}
+		}
+	}
+});
+```
+
+These checks run once every resource is valid on its own, and before anything is derived. `report(resource, message, field?)` names the resource a problem belongs to; reports are collected like those of a validator, and `kiln resource validate` shows each one on its resource.
 
 ## Field constraints
 
@@ -132,11 +150,7 @@ A derivation computes a value per resource after validation and before emission,
 ```ts
 export const REFERENCES: Derivation<Reference[]> = defineDerivation<Reference[]>("library.references");
 
-registry.derivation(REFERENCES, {
-	compute: ({ resource, resources, validated }) => {
-		// resolve each reference against `resources`, or throw
-	}
-});
+registry.derivation(REFERENCES, { compute: ({ validated }) => referencesOf(validated) });
 ```
 
 A unit reads it with `derivations.require(REFERENCES)`. A derivation that uses another one lists it in `dependsOn` and reads it from `context.derivations`; cycles are refused. Derived values are never persisted.

@@ -1,9 +1,9 @@
-import type { Derivation, Plugin, ResourceSchemaHandle } from "@kiln/core";
+import type { Derivation, Plugin, ResourceSchemaHandle, ValidatedResource } from "@kiln/core";
 import { defineDerivation, defineResourceSchema } from "@kiln/core";
 import type { Type } from "arktype";
 import { type } from "arktype";
 
-/** A reference of a resource, checked against the resources of the generation. */
+/** A reference of a resource to another one. */
 export interface Reference {
 	name: string;
 	required: boolean;
@@ -37,6 +37,13 @@ const REFERENCES_SCHEMA: ResourceSchemaHandle<ReferencesOverlay> = defineResourc
 
 export const REFERENCES: Derivation<Reference[]> = defineDerivation<Reference[]>("library.references");
 
+/** The references a resource declares, whether or not their targets exist. */
+export function referencesOf(validated: ValidatedResource): Reference[] {
+	const specs = validated.require(REFERENCES_SCHEMA).references ?? {};
+
+	return Object.entries(specs).map(([name, spec]) => ({ name, required: spec.required === true, target: spec.to }));
+}
+
 /** Owns the `references` key: links from one resource to another, by entity. */
 export function referencesPlugin(): Plugin {
 	return {
@@ -44,29 +51,21 @@ export function referencesPlugin(): Plugin {
 		name: "library-references",
 		register(registry): void {
 			registry.schema(REFERENCES_SCHEMA);
-			registry.derivation(REFERENCES, {
-				compute: ({ resource, resources, validated }) => {
-					const specs = validated.require(REFERENCES_SCHEMA).references ?? {};
-
-					return Object.entries(specs).map(([name, spec]) => {
-						const target = resources.get(spec.to);
+			registry.validateSet(({ report, resources, validated }) => {
+				for (const resource of resources.all()) {
+					for (const reference of referencesOf(validated.require(resource.entity))) {
+						const target = resources.get(reference.target);
+						const field = `references.${reference.name}`;
 
 						if (target === undefined) {
-							throw new Error(
-								`${resource.source.file}: reference "${name}" points to "${spec.to}", which is not a resource`
-							);
+							report(resource, `points to "${reference.target}", which is not a resource`, field);
+						} else if (!target.identity.id) {
+							report(resource, `points to "${reference.target}", which has no identifier`, field);
 						}
-
-						if (!target.identity.id) {
-							throw new Error(
-								`${resource.source.file}: reference "${name}" points to "${spec.to}", which has no identifier`
-							);
-						}
-
-						return { name, required: spec.required === true, target: target.entity };
-					});
+					}
 				}
 			});
+			registry.derivation(REFERENCES, { compute: ({ validated }) => referencesOf(validated) });
 		}
 	};
 }
