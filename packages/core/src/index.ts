@@ -13,7 +13,11 @@ export type {
 export { createDerivationRegistry, defineDerivation } from "./derivations.ts";
 export type { Diagnostic } from "./diagnostics.ts";
 export { formatDiagnostic, ResourceValidationError } from "./diagnostics.ts";
+export type { EmitRun } from "./emit.ts";
+export { collectDerivedResources, emitArtifacts } from "./emit.ts";
 export { normalizeErrorMessage } from "./error-message.ts";
+export type { Generator } from "./generator.ts";
+export { createGenerator } from "./generator.ts";
 export type { JsonObject, JsonPrimitive, JsonValue } from "./json.ts";
 export { canonicalJson, toJsonValue } from "./json.ts";
 export { GENERATED_CODE_MARKER, hasOwnershipMarker } from "./ownership-marker.ts";
@@ -26,6 +30,33 @@ export {
 	readRepoFile,
 	readRepoTextFile
 } from "./path-inspection.ts";
+export type { PipelineInput, PipelineResult } from "./pipeline.ts";
+export { runPipeline } from "./pipeline.ts";
+export type {
+	Capabilities,
+	Concerns,
+	DeriveContext,
+	DerivedResources,
+	GeneratedFile,
+	GenerationEmitContext,
+	GenerationScopedUnit,
+	GenerationUnit,
+	OwnedRootContext,
+	OwnedRootLocator,
+	Plugin,
+	PluginIdentity,
+	PluginRegistry,
+	ResourceEmitContext,
+	ResourceGate,
+	ResourceScopedUnit,
+	ResourceValidationContext,
+	ResourceValidator,
+	SemanticConstraintSpec,
+	UnitRequirement,
+	ValidationRule,
+	ValidationRuleArguments
+} from "./plugin.ts";
+export { collectPluginIdentities, composePlugins, generationUnit, resourceUnit } from "./plugin.ts";
 export type { DuplicatePathPolicy } from "./repo-path.ts";
 export {
 	assertWithinOwnedRoots,
@@ -60,8 +91,14 @@ export {
 	resourceIdentityType,
 	resourceSchemaType
 } from "./resource-schema.ts";
+export type { ResourceValidationParts } from "./resource-validation.ts";
+export { validateResource } from "./resource-validation.ts";
 export type { Resource, ResourceOrigin, ResourceSource } from "./resource.ts";
 export { normalizeResource } from "./resource.ts";
+export type { ResourceSchemaHandle, ValidatedResource, ValidatedResources } from "./schema-handles.ts";
+export { assertValidatedFor, collectValidatedResources, defineResourceSchema } from "./schema-handles.ts";
+export type { AuthoringPredicate, AuthoringRequirement, SemanticConstraint } from "./semantic-constraints.ts";
+export { formatPredicate, isConcretePath, predicateHolds, unmetRequirements } from "./semantic-constraints.ts";
 export type { Capability, Concern, SlotKey, SlotKind, SlotReader, SlotRegistry } from "./slots.ts";
 export { createSlotRegistry, defineCapability, defineConcern } from "./slots.ts";
 export type { TemplateChecksum, TemplateRegistry, Templates, TemplateSpec } from "./templates.ts";
