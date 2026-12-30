@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { GENERATED_CODE_MARKER, hasOwnershipMarker } from "./ownership-marker.ts";
 import type { GeneratedFile } from "./plugin.ts";
 import { assertWithinOwnedRoots, canonicalRepoPath, toRepoPath } from "./repo-path.ts";
@@ -42,6 +44,39 @@ export function admitDesiredState(repoRoot: string, candidate: DesiredStateCandi
 	return { files, ownedRoots };
 }
 
+/**
+ * Refuses a set that cannot exist on every filesystem: two paths that differ only by case, or a
+ * path that is also a directory of another. Found here, it fails before anything is written.
+ */
+function assertNoPathConflicts(relativePaths: readonly string[]): void {
+	const byFoldedPath = new Map<string, string>();
+
+	for (const relativePath of relativePaths) {
+		const folded = relativePath.toLowerCase();
+		const twin = byFoldedPath.get(folded);
+
+		if (twin !== undefined) {
+			throw new Error(`Generated paths "${twin}" and "${relativePath}" differ only by case`);
+		}
+
+		byFoldedPath.set(folded, relativePath);
+	}
+
+	for (const [folded, relativePath] of byFoldedPath) {
+		let directory = path.posix.dirname(folded);
+
+		while (directory !== ".") {
+			const file = byFoldedPath.get(directory);
+
+			if (file !== undefined) {
+				throw new Error(`Generated path "${file}" is also a directory of "${relativePath}"`);
+			}
+
+			directory = path.posix.dirname(directory);
+		}
+	}
+}
+
 function canonicalFiles(repoRoot: string, files: readonly GeneratedFile[]): GeneratedFile[] {
 	const byPath = new Map<string, GeneratedFile>();
 
@@ -54,6 +89,8 @@ function canonicalFiles(repoRoot: string, files: readonly GeneratedFile[]): Gene
 
 		byPath.set(relativePath, { contents: file.contents, relativePath });
 	}
+
+	assertNoPathConflicts([...byPath.keys()]);
 
 	return [...byPath.values()].sort((left, right) => compareText(left.relativePath, right.relativePath));
 }

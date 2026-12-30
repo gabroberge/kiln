@@ -64,6 +64,32 @@ describe("desired state", () => {
 			expect(() => admitDesiredState(REPO, candidate)).toThrow('Duplicate generated path "notes/book.md"');
 		});
 
+		it("refuses two artifacts whose paths differ only by case", () => {
+			expect.assertions(1);
+
+			const candidate = {
+				files: [markedFile("notes/book.md", ""), markedFile("notes/Book.md", "")],
+				ownedRoots: ["notes"]
+			};
+
+			expect(() => admitDesiredState(REPO, candidate)).toThrow(
+				'Generated paths "notes/book.md" and "notes/Book.md" differ only by case'
+			);
+		});
+
+		it("refuses an artifact whose path is a directory of another", () => {
+			expect.assertions(1);
+
+			const candidate = {
+				files: [markedFile("notes/book/index.md", ""), markedFile("notes/book", "")],
+				ownedRoots: ["notes"]
+			};
+
+			expect(() => admitDesiredState(REPO, candidate)).toThrow(
+				'Generated path "notes/book" is also a directory of "notes/book/index.md"'
+			);
+		});
+
 		it.each([
 			["an artifact", { files: [markedFile("../outside.md", "")], ownedRoots: ["notes"] }],
 			["an owned root", { files: [], ownedRoots: ["../outside"] }]

@@ -322,7 +322,7 @@ describe("planning", () => {
 			expect(cacheEntries(directory)).toHaveLength(1);
 		});
 
-		it("does not validate, derive or emit again while the inputs are unchanged", () => {
+		it("does not derive or emit again while the inputs are unchanged", () => {
 			expect.assertions(4);
 
 			const calls: string[] = [];
@@ -397,6 +397,30 @@ describe("planning", () => {
 			expect(repaired.cacheHit).toBe(false);
 			expect(calls).toStrictEqual(["Book", "Book"]);
 			expect(workspacePlan(calls, [resourceDocument("Book")]).cacheHit).toBe(true);
+		});
+
+		it("computes again when an entry claims other owned roots than the plugins declare", () => {
+			expect.assertions(3);
+
+			const calls: string[] = [];
+
+			workspacePlan(calls, [resourceDocument("Book")]);
+
+			const [entry = ""] = cacheEntries(directory);
+			const entryPath = path.join(directory, ".kiln/cache", entry);
+
+			fs.writeFileSync(
+				entryPath,
+				fs
+					.readFileSync(entryPath, "utf8")
+					.replace(/"ownedRoots":\s*\[\s*"out"\s*\]/, '"ownedRoots": ["out", "src"]')
+			);
+
+			const repaired = workspacePlan(calls, [resourceDocument("Book")]);
+
+			expect(repaired.cacheHit).toBe(false);
+			expect(repaired.ownedRoots).toStrictEqual(["out"]);
+			expect(calls).toStrictEqual(["Book", "Book"]);
 		});
 
 		it("plans normally when the cache cannot be written", () => {
