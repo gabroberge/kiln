@@ -40,6 +40,7 @@ export const config: SheriffConfig = {
 		"package:cli": ["package:cli", "package:core", testsFromSpecsOnly],
 		"package:core": ["package:core", testsFromSpecsOnly],
 		"package:plugin-arktype": ["package:plugin-arktype", "package:core"],
+		"package:plugin-drizzle": ["package:plugin-drizzle", "package:plugin-relational", "package:core"],
 		"package:plugin-relational": ["package:plugin-relational", "package:core"],
 		"package:plugin-sequelize": ["package:plugin-sequelize", "package:plugin-relational", "package:core"],
 		root: ["package:*"],
@@ -51,6 +52,7 @@ export const config: SheriffConfig = {
 		cli: "./packages/cli/src/cli.ts",
 		core: "./packages/core/src/index.ts",
 		"plugin-arktype": "./packages/plugin-arktype/src/index.ts",
+		"plugin-drizzle": "./packages/plugin-drizzle/src/index.ts",
 		"plugin-relational": "./packages/plugin-relational/src/index.ts",
 		"plugin-sequelize": "./packages/plugin-sequelize/src/index.ts"
 	},
