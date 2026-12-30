@@ -1,5 +1,6 @@
 import type { Lockfile } from "./lockfile.ts";
 import type { PendingReceipt } from "./pending-receipt.ts";
+import { sameMembers } from "./string-sets.ts";
 
 /**
  * - `first-seal`: nothing was sealed yet.
@@ -70,10 +71,4 @@ function requireMatchingReceipt(pending: PendingReceipt | undefined, intent: Sea
 			'Cannot seal: the last applied generation does not match the current intent. Run "kiln generate" again.'
 		);
 	}
-}
-
-function sameMembers(left: readonly string[], right: readonly string[]): boolean {
-	const members = new Set(left);
-
-	return members.size === new Set(right).size && right.every((value) => members.has(value));
 }

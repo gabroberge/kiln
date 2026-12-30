@@ -1,5 +1,16 @@
 export { KILN_METADATA_DIRECTORY, writeFileAtomic, writeMetadataFile } from "./atomic-write.ts";
+export type {
+	ArtifactFinding,
+	ArtifactFindingKind,
+	CheckFinding,
+	CheckResult,
+	SealedStateInput,
+	StateFinding
+} from "./check.ts";
+export { check, checkSealedState, formatCheckResult } from "./check.ts";
 export { assertSha256Hex, checksumFile, isSha256Hex, sha256 } from "./checksum.ts";
+export type { KilnConfig } from "./config.ts";
+export { defineKilnConfig, parseKilnConfig } from "./config.ts";
 export type { Constraint, ConstraintAmendment, ConstraintRegistry, Constraints } from "./constraints.ts";
 export { createConstraintRegistry, defineConstraint } from "./constraints.ts";
 export type {
@@ -13,11 +24,15 @@ export type {
 export { createDerivationRegistry, defineDerivation } from "./derivations.ts";
 export type { DesiredState, DesiredStateCandidate } from "./desired-state.ts";
 export { admitDesiredState } from "./desired-state.ts";
+export type { DiffResult } from "./diff.ts";
+export { diff, formatDiffResult } from "./diff.ts";
 export type { Diagnostic } from "./diagnostics.ts";
 export { formatDiagnostic, ResourceValidationError, validateEach } from "./diagnostics.ts";
 export type { EmitRun } from "./emit.ts";
 export { collectDerivedResources, emitArtifacts } from "./emit.ts";
 export { normalizeErrorMessage } from "./error-message.ts";
+export type { GenerateResult } from "./generate.ts";
+export { formatGenerateResult, generate } from "./generate.ts";
 export { KILN_GENERATION_ABI } from "./generation-abi.ts";
 export { generationCachePath, readGenerationCache, writeGenerationCache } from "./generation-cache.ts";
 export type { GenerationInputs, GenerationIntent, SchemaInput } from "./generation-identity.ts";
@@ -28,7 +43,7 @@ export type { JsonObject, JsonPrimitive, JsonValue } from "./json.ts";
 export { canonicalJson, toJsonValue } from "./json.ts";
 export type { Lockfile, LockfileContent, SealedArtifact } from "./lockfile.ts";
 export { KILN_LOCK_PATH, parseLockfile, readLockfile, writeLockfile } from "./lockfile.ts";
-export { listOwnedFiles } from "./owned-files.ts";
+export { listLeftoverFiles, listOwnedFiles } from "./owned-files.ts";
 export { GENERATED_CODE_MARKER, hasOwnershipMarker } from "./ownership-marker.ts";
 export type { PathInspection, ResolvedPathInspection, SymlinkPathInspection } from "./path-inspection.ts";
 export {
@@ -77,6 +92,8 @@ export type {
 	ValidationRuleArguments
 } from "./plugin.ts";
 export { collectPluginIdentities, composePlugins, generationUnit, resourceUnit } from "./plugin.ts";
+export type { Project } from "./project.ts";
+export { findConfigFile, KILN_CONFIG_FILE, loadPlanInput, loadProject } from "./project.ts";
 export type {
 	ApplyInput,
 	ArtifactChange,
@@ -128,6 +145,8 @@ export type { Resource, ResourceOrigin, ResourceSource } from "./resource.ts";
 export { normalizeResource } from "./resource.ts";
 export type { SealAdmission, SealAdmissionInput, SealIntent } from "./seal-admission.ts";
 export { admitSeal, receiptMatchesIntent } from "./seal-admission.ts";
+export type { SealResult } from "./seal.ts";
+export { formatSealResult, seal } from "./seal.ts";
 export type { ResourceSchemaHandle, ValidatedResource, ValidatedResources } from "./schema-handles.ts";
 export { assertValidatedFor, collectValidatedResources, defineResourceSchema } from "./schema-handles.ts";
 export type { AuthoringPredicate, AuthoringRequirement, SemanticConstraint } from "./semantic-constraints.ts";

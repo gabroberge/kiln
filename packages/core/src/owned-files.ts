@@ -1,7 +1,27 @@
 import fs from "node:fs";
+import path from "node:path";
 
+import { hasOwnershipMarker } from "./ownership-marker.ts";
 import { inspectRepoPath } from "./path-inspection.ts";
 import { compareText } from "./text-order.ts";
+
+/**
+ * Files under the given roots that carry the ownership marker and are not in `accounted`: what
+ * Kiln once generated there and no longer has a reason to keep. Unmarked files are never listed.
+ */
+export function listLeftoverFiles(
+	repoRoot: string,
+	ownedRoots: readonly string[],
+	accounted: ReadonlySet<string>
+): string[] {
+	return listOwnedFiles(repoRoot, ownedRoots).filter((relativePath) => {
+		if (accounted.has(relativePath)) {
+			return false;
+		}
+
+		return hasOwnershipMarker(fs.readFileSync(path.join(repoRoot, relativePath), "utf8"));
+	});
+}
 
 /**
  * Regular files at or under the given roots, repository-relative and in path order. Owned roots
