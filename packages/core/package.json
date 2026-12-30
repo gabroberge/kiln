@@ -25,6 +25,11 @@
 			"types": "./src/index.ts",
 			"import": "./dist/index.mjs",
 			"default": "./dist/index.mjs"
+		},
+		"./engine": {
+			"types": "./src/engine.ts",
+			"import": "./dist/engine.mjs",
+			"default": "./dist/engine.mjs"
 		}
 	},
 	"scripts": {

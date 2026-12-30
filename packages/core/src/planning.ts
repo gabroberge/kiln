@@ -20,15 +20,11 @@ import type { ResourceDocument } from "./resource-discovery.ts";
 import type { ResourceSchema } from "./resource-schema.ts";
 import { parseResourceSchema } from "./resource-schema.ts";
 import { normalizeResource } from "./resource.ts";
-import type { ValidatedResources } from "./schema-handles.ts";
 import { sameMembers } from "./string-sets.ts";
 
-/** A desired state with its fingerprint and everything that was built to compute it. */
+/** A desired state with its fingerprint. */
 export interface GenerationPlan extends DesiredState {
 	fingerprint: string;
-	generator: Generator;
-	resources: ResourceCollection;
-	validated: ValidatedResources;
 }
 
 export interface PlanInput {
@@ -39,15 +35,9 @@ export interface PlanInput {
 	srcRoot: string;
 }
 
-export interface WorkspacePlan extends DesiredState {
+export interface WorkspacePlan extends GenerationPlan {
 	/** True when the desired state came from the cache. */
 	cacheHit: boolean;
-	fingerprint: string;
-}
-
-interface ComputedGeneration {
-	desired: DesiredState;
-	validated: ValidatedResources;
 }
 
 interface ParsedDocument {
@@ -68,15 +58,9 @@ interface PreparedGeneration {
  */
 export function planGeneration(input: PlanInput): GenerationPlan {
 	const prepared = prepareGeneration(input);
-	const computed = computeDesiredState(input.repoRoot, prepared);
+	const desired = computeDesiredState(input.repoRoot, prepared);
 
-	return {
-		...computed.desired,
-		fingerprint: fingerprintOf(prepared.inputs, computed.desired),
-		generator: prepared.generator,
-		resources: prepared.resources,
-		validated: computed.validated
-	};
+	return { ...desired, fingerprint: fingerprintOf(prepared.inputs, desired) };
 }
 
 /**
@@ -97,21 +81,21 @@ export function planWorkspaceGeneration(input: PlanInput): WorkspacePlan {
 		return { ...cached, cacheHit: true, fingerprint: fingerprintOf(prepared.inputs, cached) };
 	}
 
-	const { desired } = computeDesiredState(input.repoRoot, prepared);
+	const desired = computeDesiredState(input.repoRoot, prepared);
 
 	writeGenerationCache(input.repoRoot, key, desired);
 
 	return { ...desired, cacheHit: false, fingerprint: fingerprintOf(prepared.inputs, desired) };
 }
 
-function computeDesiredState(repoRoot: string, prepared: PreparedGeneration): ComputedGeneration {
+function computeDesiredState(repoRoot: string, prepared: PreparedGeneration): DesiredState {
 	const result = runPipeline(prepared.generator, {
 		repoRoot,
 		resources: prepared.resources,
 		srcRoot: prepared.srcRoot
 	});
 
-	return { desired: admitDesiredState(repoRoot, result), validated: result.validated };
+	return admitDesiredState(repoRoot, result);
 }
 
 function declaredOwnedRoots(repoRoot: string, prepared: PreparedGeneration): string[] {

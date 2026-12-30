@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import fs from "node:fs";
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 
@@ -9,10 +8,6 @@ export function assertSha256Hex(value: string, origin: string): string {
 	}
 
 	return value;
-}
-
-export function checksumFile(absolutePath: string): string {
-	return sha256(fs.readFileSync(absolutePath));
 }
 
 export function isSha256Hex(value: string): boolean {
