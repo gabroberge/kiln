@@ -1,11 +1,12 @@
+import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { defineDerivation } from "./derivations.ts";
 import { ResourceValidationError } from "./diagnostics.ts";
 import type { JsonValue } from "./json.ts";
-import type { GenerationPlan } from "./planning.ts";
-import { planGeneration } from "./planning.ts";
+import type { GenerationPlan, WorkspacePlan } from "./planning.ts";
+import { planGeneration, planWorkspaceGeneration } from "./planning.ts";
 import type { Plugin, PluginRegistry } from "./plugin.ts";
 import { resourceUnit } from "./plugin.ts";
 import type { ResourceDocument } from "./resource-discovery.ts";
@@ -16,6 +17,10 @@ import { createTemporaryDirectory, removeTemporaryDirectory, writeFiles } from "
 const REPO = "/work/project";
 
 const noted = { generate: { notes: true }, summary: "Described." };
+
+function cacheEntries(repoRoot: string): string[] {
+	return fs.readdirSync(path.join(repoRoot, ".kiln/cache"));
+}
 
 function inline(register: (registry: PluginRegistry) => void, identity: JsonValue = 1): Plugin {
 	return { generationIdentity: identity, name: "inline", register };
@@ -38,17 +43,17 @@ function plan(plugins: readonly Plugin[], documents: readonly ResourceDocument[]
 }
 
 describe("planning", () => {
+	let directory: string;
+
+	beforeEach(() => {
+		directory = createTemporaryDirectory();
+	});
+
+	afterEach(() => {
+		removeTemporaryDirectory(directory);
+	});
+
 	describe(planGeneration, () => {
-		let directory: string;
-
-		beforeEach(() => {
-			directory = createTemporaryDirectory();
-		});
-
-		afterEach(() => {
-			removeTemporaryDirectory(directory);
-		});
-
 		it("returns the admitted desired state of the resource set", () => {
 			expect.assertions(3);
 
@@ -261,6 +266,157 @@ describe("planning", () => {
 			expect(() => plan([], documents)).toThrow(
 				'Duplicate resource entity "Book" (resources/book.yaml, resources/novel.yaml)'
 			);
+		});
+
+		it("neither reads nor writes the cache", () => {
+			expect.assertions(2);
+
+			const documents = [resourceDocument("Book", noted)];
+			const input = { documents, plugins: [namingPlugin(), notesPlugin()], repoRoot: directory, srcRoot: "src" };
+
+			planWorkspaceGeneration(input);
+
+			const [entry = ""] = cacheEntries(directory);
+			const entryPath = path.join(directory, ".kiln/cache", entry);
+
+			fs.writeFileSync(entryPath, fs.readFileSync(entryPath, "utf8").replace("Described.", "Poisoned."));
+
+			const fresh = planGeneration(input);
+
+			expect(planWorkspaceGeneration(input).files[0]?.contents).toContain("Poisoned.");
+			expect(fresh.files[0]?.contents).toContain("Described.");
+		});
+	});
+
+	describe(planWorkspaceGeneration, () => {
+		function counting(calls: string[]): Plugin {
+			return inline((registry) => {
+				registry.unit(
+					resourceUnit("counting", ({ resource }) => {
+						calls.push(resource.entity);
+
+						return [markedFile(`out/${resource.entity}.md`, `${resource.entity}\n`)];
+					})
+				);
+				registry.ownedRoot(() => ["out"]);
+			});
+		}
+
+		function workspacePlan(calls: string[], documents: readonly ResourceDocument[]): WorkspacePlan {
+			return planWorkspaceGeneration({
+				documents,
+				plugins: [counting(calls)],
+				repoRoot: directory,
+				srcRoot: "src"
+			});
+		}
+
+		it("computes and stores the desired state on the first run", () => {
+			expect.assertions(3);
+
+			const calls: string[] = [];
+			const result = workspacePlan(calls, [resourceDocument("Book")]);
+
+			expect(result.cacheHit).toBe(false);
+			expect(calls).toStrictEqual(["Book"]);
+			expect(cacheEntries(directory)).toHaveLength(1);
+		});
+
+		it("does not validate, derive or emit again while the inputs are unchanged", () => {
+			expect.assertions(4);
+
+			const calls: string[] = [];
+			const first = workspacePlan(calls, [resourceDocument("Book")]);
+			const second = workspacePlan(calls, [resourceDocument("Book")]);
+
+			expect(second.cacheHit).toBe(true);
+			expect(calls).toStrictEqual(["Book"]);
+			expect(second.files).toStrictEqual(first.files);
+			expect(second.fingerprint).toBe(first.fingerprint);
+		});
+
+		it("plans the same desired state and fingerprint as a fresh plan", () => {
+			expect.assertions(3);
+
+			const documents = [resourceDocument("Book"), resourceDocument("Author")];
+			const fresh = planGeneration({ documents, plugins: [counting([])], repoRoot: directory, srcRoot: "src" });
+
+			workspacePlan([], documents);
+
+			const cached = workspacePlan([], documents);
+
+			expect(cached.files).toStrictEqual(fresh.files);
+			expect(cached.ownedRoots).toStrictEqual(fresh.ownedRoots);
+			expect(cached.fingerprint).toBe(fresh.fingerprint);
+		});
+
+		it("computes again when an input changes", () => {
+			expect.assertions(2);
+
+			const calls: string[] = [];
+
+			workspacePlan(calls, [resourceDocument("Book")]);
+
+			const changed = workspacePlan(calls, [resourceDocument("Book", { fields: { isbn: { type: "string" } } })]);
+
+			expect(changed.cacheHit).toBe(false);
+			expect(calls).toStrictEqual(["Book", "Book"]);
+		});
+
+		it("plans the same bytes after the cache is deleted", () => {
+			expect.assertions(3);
+
+			const first = workspacePlan([], [resourceDocument("Book")]);
+
+			fs.rmSync(path.join(directory, ".kiln"), { recursive: true });
+
+			const second = workspacePlan([], [resourceDocument("Book")]);
+
+			expect(second.cacheHit).toBe(false);
+			expect(second.files).toStrictEqual(first.files);
+			expect(second.fingerprint).toBe(first.fingerprint);
+		});
+
+		it("computes again and repairs an entry that is no longer admissible", () => {
+			expect.assertions(3);
+
+			const calls: string[] = [];
+
+			workspacePlan(calls, [resourceDocument("Book")]);
+
+			const [entry = ""] = cacheEntries(directory);
+			const entryPath = path.join(directory, ".kiln/cache", entry);
+
+			fs.writeFileSync(
+				entryPath,
+				fs.readFileSync(entryPath, "utf8").replace("GENERATED CODE", "HAND-WRITTEN CODE")
+			);
+
+			const repaired = workspacePlan(calls, [resourceDocument("Book")]);
+
+			expect(repaired.cacheHit).toBe(false);
+			expect(calls).toStrictEqual(["Book", "Book"]);
+			expect(workspacePlan(calls, [resourceDocument("Book")]).cacheHit).toBe(true);
+		});
+
+		it("plans normally when the cache cannot be written", () => {
+			expect.assertions(2);
+
+			writeFiles(directory, { ".kiln": "not a directory\n" });
+
+			const result = workspacePlan([], [resourceDocument("Book")]);
+
+			expect(result.files.map((file) => file.relativePath)).toStrictEqual(["out/Book.md"]);
+			expect(result.cacheHit).toBe(false);
+		});
+
+		it("stores nothing when a resource is invalid", () => {
+			expect.assertions(2);
+
+			expect(() => workspacePlan([], [resourceDocument("Book", { fields: "none" })])).toThrow(
+				ResourceValidationError
+			);
+			expect(fs.existsSync(path.join(directory, ".kiln"))).toBe(false);
 		});
 	});
 });
