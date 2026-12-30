@@ -2,29 +2,8 @@ import { normalizeErrorMessage } from "@kiln/core";
 import { Command, CommanderError } from "commander";
 
 import packageJson from "../package.json" with { type: "json" };
-import { registerCommands } from "./commands/index.js";
-import { writeCliResult } from "./result.js";
-
-/**
- * Assembles the Commander program: name, global options, and command tree.
- * Returns a program ready for `parseAsync()`; callers supply argv when they parse.
- */
-export function createProgram(): Command {
-	const program = new Command();
-
-	program
-		.name("kiln")
-		.description("Kiln CLI")
-		.version(packageJson.version)
-		.option("--cwd <path>", "directory to start Kiln from")
-		.showHelpAfterError()
-		.allowExcessArguments(false)
-		.exitOverride();
-
-	registerCommands(program);
-
-	return program;
-}
+import { registerCommands } from "./commands/index.ts";
+import { writeCliResult } from "./shared/index.ts";
 
 /**
  * Parses argv and sets `process.exitCode` from the outcome.
@@ -56,4 +35,25 @@ export async function run(argv: readonly string[] = process.argv): Promise<void>
 		process.stderr.write(`${normalizeErrorMessage(error)}\n`);
 		process.exitCode = 1;
 	}
+}
+
+/**
+ * Assembles the Commander program: name, global options, and command tree.
+ * Returns a program ready for `parseAsync()`; callers supply argv when they parse.
+ */
+function createProgram(): Command {
+	const program = new Command();
+
+	program
+		.name("kiln")
+		.description("Kiln CLI")
+		.version(packageJson.version)
+		.option("--cwd <path>", "directory to start Kiln from")
+		.showHelpAfterError()
+		.allowExcessArguments(false)
+		.exitOverride();
+
+	registerCommands(program);
+
+	return program;
 }

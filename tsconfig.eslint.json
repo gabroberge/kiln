@@ -12,6 +12,7 @@
 		"packages/*/src/**/*.ts",
 		"packages/*/tsdown.config.ts",
 		"packages/*/vitest.config.ts",
+		"sheriff.config.ts",
 		"vitest.config.ts"
 	]
 }

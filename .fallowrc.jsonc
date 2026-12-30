@@ -1,0 +1,21 @@
+{
+	"$schema": "./node_modules/fallow/schema.json",
+	"extends": "./config/fallow/circular-dependencies.jsonc",
+	"supportEntry": ["sheriff.config.ts"],
+	"ignorePatterns": ["packages/*/fixtures/**"],
+	"ignoreDependencies": [],
+	"duplication": {
+		"tests": {
+			"patterns": ["packages/testing/**", "packages/*/src/**/testing/**"]
+		}
+	},
+	"health": {
+		"thresholdOverrides": [
+			{
+				"files": ["packages/**/*.spec.ts"],
+				"maxUnitSize": 100000,
+				"reason": "A spec's outer describe() callback holds the whole suite, so its length is not a unit size."
+			}
+		]
+	}
+}

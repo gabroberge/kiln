@@ -2,48 +2,55 @@
 	"name": "kiln",
 	"private": true,
 	"workspaces": [
-		"apps/*",
 		"packages/*"
 	],
 	"type": "module",
 	"scripts": {
 		"build": "turbo run build",
+		"coverage:merge": "mkdir -p coverage && jq -s add packages/*/coverage/coverage-final.json > coverage/coverage-final.json",
+		"fallow": "fallow",
+		"fallow:dead-code": "fallow dead-code",
+		"fallow:duplication": "fallow duplication",
+		"fallow:health": "fallow health",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"lint": "turbo run lint",
 		"prepare": "husky",
+		"release:pack": "scripts/release-pack.sh",
+		"release:packages": "scripts/release-packages.sh",
 		"start:dev": "turbo run start:dev",
 		"test": "turbo run test",
-		"typecheck": "tsc -b tsconfig.build.json"
+		"test:coverage": "turbo run test:coverage",
+		"typecheck": "turbo run typecheck"
 	},
 	"devDependencies": {
-		"@changesets/changelog-github": "^2.0.1",
-		"@changesets/cli": "^3.0.3",
+		"@changesets/changelog-github": "^1.0.1",
+		"@changesets/cli": "^3.2.0",
 		"@commitlint/cli": "^21.3.0",
 		"@commitlint/config-conventional": "^21.3.0",
+		"@commitlint/types": "^21.3.0",
 		"@eslint/js": "^10.0.1",
+		"@softarc/eslint-plugin-sheriff": "^0.20.1",
+		"@softarc/sheriff-core": "^0.20.1",
 		"@types/node": "^26.6.12",
-		"@vitest/coverage-v8": "^5.0.5",
-		"@vitest/eslint-plugin": "^1.6.27",
-		"eslint": "^10.13.0",
-		"eslint-plugin-perfectionist": "^5.13.0",
+		"@vitest/coverage-v8": "^5.1.2",
+		"@vitest/eslint-plugin": "^1.6.30",
+		"eslint": "^10.17.0",
+		"eslint-plugin-absolute": "^0.17.1",
+		"eslint-plugin-perfectionist": "^5.14.0",
+		"fallow": "^4.1.0",
 		"husky": "^9.1.7",
-		"lint-staged": "^17.7.0",
-		"oxfmt": "^0.84.0",
+		"lint-staged": "^17.7.1",
+		"oxfmt": "^0.72.0",
 		"tsc-files": "^1.1.4",
-		"tsdown": "^0.23.10",
-		"turbo": "^2.11.10",
+		"tsdown": "^0.23.13",
+		"turbo": "^2.11.18",
 		"typescript": "^6.0.3",
-		"typescript-eslint": "^8.70.0",
-		"vitest": "^5.0.5"
-	},
-	"devEngines": {
-		"packageManager": {
-			"name": "bun",
-			"version": "1.4.0"
-		}
+		"typescript-eslint": "^8.79.0",
+		"vitest": "^5.1.2"
 	},
 	"engines": {
 		"node": ">=26"
-	}
+	},
+	"packageManager": "bun@1.4.0"
 }

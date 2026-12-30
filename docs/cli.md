@@ -14,11 +14,11 @@ Kiln sépare **grammaire**, **handlers** et **domaine** pour que chaque couche c
 
 Sans cette séparation, une option ou un renommage de sous-commande force des edits dans la logique métier — et les tests finissent en intégration subprocess pour tout.
 
-## `cli.ts` et `index.ts`
+## `cli.ts` et `program.ts`
 
-Le binaire (`cli.ts`) appelle `run()`. L’API (`index.ts`) exporte `createProgram()` et `run()` sans side-effect à l’import.
+Le binaire (`cli.ts`) appelle `run()`. `program.ts` assemble le programme et exporte `run(argv)`, sans side-effect à l’import. Le package ne publie que le binaire `kiln`, en ESM ; il n’a pas d’API importable.
 
-**Pourquoi :** les tests et l’usage programmatique doivent pouvoir assembler le programme, injecter un argv, et inspecter le code de sortie — sans lancer le process comme un vrai bin.
+**Pourquoi :** les tests doivent pouvoir injecter un argv et inspecter le code de sortie — sans lancer le process comme un vrai bin.
 
 ## `commands/` par groupe
 

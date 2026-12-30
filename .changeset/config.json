@@ -1,12 +1,12 @@
 {
 	"$schema": "https://unpkg.com/@changesets/config@4.0.0/schema.json",
-	"baseBranch": "master",
-	"access": "restricted",
+	"baseBranch": "dev",
+	"access": "public",
 	"format": "auto",
 	"changelog": [
 		"@changesets/changelog-github",
 		{
-			"repo": "repository/placeholder"
+			"repo": "gabroberge/kiln"
 		}
 	],
 	"commit": false,
