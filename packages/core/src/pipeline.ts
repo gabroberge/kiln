@@ -1,11 +1,10 @@
 import type { Derivations } from "./derivations.ts";
-import type { Diagnostic } from "./diagnostics.ts";
-import { ResourceValidationError } from "./diagnostics.ts";
+import { validateEach } from "./diagnostics.ts";
 import { collectDerivedResources, emitArtifacts } from "./emit.ts";
 import type { Generator } from "./generator.ts";
 import type { GeneratedFile } from "./plugin.ts";
 import type { ResourceCollection } from "./resource-collection.ts";
-import type { ValidatedResource, ValidatedResources } from "./schema-handles.ts";
+import type { ValidatedResources } from "./schema-handles.ts";
 import { collectValidatedResources } from "./schema-handles.ts";
 
 export interface PipelineInput {
@@ -27,7 +26,9 @@ export interface PipelineResult {
  * resource are reported together.
  */
 export function runPipeline(generator: Generator, input: PipelineInput): PipelineResult {
-	const validated = validateAll(generator, input.resources);
+	const validated = collectValidatedResources(
+		validateEach(input.resources.all(), (resource) => generator.validate(resource))
+	);
 	const derivations = new Map<string, Derivations>();
 
 	for (const resource of input.resources.all()) {
@@ -58,27 +59,4 @@ export function runPipeline(generator: Generator, input: PipelineInput): Pipelin
 	});
 
 	return { files, ownedRoots, validated };
-}
-
-function validateAll(generator: Generator, resources: ResourceCollection): ValidatedResources {
-	const states: ValidatedResource[] = [];
-	const diagnostics: Diagnostic[] = [];
-
-	for (const resource of resources.all()) {
-		try {
-			states.push(generator.validate(resource));
-		} catch (error) {
-			if (!(error instanceof ResourceValidationError)) {
-				throw error;
-			}
-
-			diagnostics.push(...error.diagnostics);
-		}
-	}
-
-	if (diagnostics.length > 0) {
-		throw new ResourceValidationError(diagnostics);
-	}
-
-	return collectValidatedResources(states);
 }

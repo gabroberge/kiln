@@ -11,11 +11,16 @@ export type {
 	DerivationSpec
 } from "./derivations.ts";
 export { createDerivationRegistry, defineDerivation } from "./derivations.ts";
+export type { DesiredState, DesiredStateCandidate } from "./desired-state.ts";
+export { admitDesiredState } from "./desired-state.ts";
 export type { Diagnostic } from "./diagnostics.ts";
-export { formatDiagnostic, ResourceValidationError } from "./diagnostics.ts";
+export { formatDiagnostic, ResourceValidationError, validateEach } from "./diagnostics.ts";
 export type { EmitRun } from "./emit.ts";
 export { collectDerivedResources, emitArtifacts } from "./emit.ts";
 export { normalizeErrorMessage } from "./error-message.ts";
+export { KILN_GENERATION_ABI } from "./generation-abi.ts";
+export type { GenerationInputs, GenerationIntent, SchemaInput } from "./generation-identity.ts";
+export { generationFingerprint, generationInputKey } from "./generation-identity.ts";
 export type { Generator } from "./generator.ts";
 export { createGenerator } from "./generator.ts";
 export type { JsonObject, JsonPrimitive, JsonValue } from "./json.ts";
@@ -32,6 +37,8 @@ export {
 } from "./path-inspection.ts";
 export type { PipelineInput, PipelineResult } from "./pipeline.ts";
 export { runPipeline } from "./pipeline.ts";
+export type { GenerationPlan, PlanInput } from "./planning.ts";
+export { planGeneration } from "./planning.ts";
 export type {
 	Capabilities,
 	Concerns,
