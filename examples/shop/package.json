@@ -16,6 +16,11 @@
 		"@kiln/core": "workspace:*",
 		"@kiln/plugin-arktype": "workspace:*",
 		"@kiln/plugin-relational": "workspace:*",
-		"arktype": "^3.0.11"
+		"@kiln/plugin-sequelize": "workspace:*",
+		"arktype": "^3.0.11",
+		"pg": "^8.23.1",
+		"reflect-metadata": "^0.2.2",
+		"sequelize": "^6.37.8",
+		"sequelize-typescript": "^2.1.6"
 	}
 }
