@@ -9,7 +9,13 @@ import tseslint from "typescript-eslint";
 
 export default defineConfig(
 	{
-		ignores: ["commitlint.config.mjs", "eslint.config.mjs", "**/fixtures/**", "**/lint-staged.config.mjs"]
+		ignores: [
+			"commitlint.config.mjs",
+			"eslint.config.mjs",
+			"examples/*/src/generated/**",
+			"**/fixtures/**",
+			"**/lint-staged.config.mjs"
+		]
 	},
 	eslint.configs.recommended,
 	tseslint.configs.strictTypeChecked,

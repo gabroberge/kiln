@@ -7,7 +7,7 @@ import type {
 	Concerns,
 	DeriveContext,
 	GenerationUnit,
-	OwnedRootContext,
+	OwnedRootInput,
 	OwnedRootLocator,
 	Plugin,
 	PluginIdentity,
@@ -40,7 +40,7 @@ export interface Generator {
 	/** Computes the derivations of a validated resource. Refuses state that validation did not issue for it. */
 	derive(resource: Resource, resources: ResourceCollection, validated: ValidatedResource): Derivations;
 	/** Owned roots for the current resource set, repository-relative, sorted and without duplicates. */
-	ownedRoots(context: OwnedRootContext): string[];
+	ownedRoots(input: OwnedRootInput): string[];
 	/** Declared identities in registration order, composed children included. */
 	readonly pluginIdentities: readonly PluginIdentity[];
 	readonly schemas: readonly ResourceSchemaHandle<unknown>[];
@@ -194,7 +194,8 @@ export function createGenerator(plugins: readonly Plugin[]): Generator {
 				validated
 			});
 		},
-		ownedRoots(context: OwnedRootContext): string[] {
+		ownedRoots(input: OwnedRootInput): string[] {
+			const context = { ...input, capabilities: frozenCapabilities, concerns: frozenConcerns };
 			const roots = new Set<string>();
 
 			for (const locate of ownedRootLocators) {

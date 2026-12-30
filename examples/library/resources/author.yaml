@@ -1,0 +1,19 @@
+entity: Author
+description: A person who wrote at least one book of the catalogue.
+identity:
+    id: true
+fields:
+    name:
+        type: string
+        required: true
+        maxLength: 120
+        validate:
+            - notBlank
+    bornIn:
+        type: integer
+        nullable: true
+        validate:
+            - min: 1000
+generate:
+    docs: true
+    types: true
