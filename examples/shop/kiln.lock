@@ -1,6 +1,22 @@
 {
 	"artifacts": [
 		{
+			"checksum": "5167c89f1fdbf2f0c18458f40cfdb2bc827576a6b6dab6187723ccbf3eb2078a",
+			"path": "src/generated/db/category.table.ts"
+		},
+		{
+			"checksum": "d86b83388fa289d37fbe087efbe17d568433bceb05612c3e751bb08d2d86d6f4",
+			"path": "src/generated/db/product.table.ts"
+		},
+		{
+			"checksum": "ec585c3762d495fde19e58216e3e5e067467fe92a3b4be9368fc459d683d687b",
+			"path": "src/generated/db/relations.ts"
+		},
+		{
+			"checksum": "6776ce0faef111a155242e3ec9d1987a122eccb44f189ffebc82791518c86a12",
+			"path": "src/generated/db/schema.ts"
+		},
+		{
 			"checksum": "c9032aa9c626202fcdb4337d3a7f3b7967a52d35429a1b5985f204f8250c6299",
 			"path": "src/generated/models/category.model.ts"
 		},
@@ -21,8 +37,9 @@
 			"path": "src/generated/schemas/product.schema.ts"
 		}
 	],
-	"generationFingerprint": "a769196b012a2e23b201e1f9a75065864e18197a0a5380d68f6dff214f4ab751",
+	"generationFingerprint": "80829ab57f06f768f64aa0cb2ffd9de2d6f275298248df2a9104502dad036da4",
 	"ownedRoots": [
+		"src/generated/db",
 		"src/generated/models",
 		"src/generated/schemas"
 	],
