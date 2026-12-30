@@ -14,7 +14,7 @@ No other key is accepted. `defineKilnConfig` from `@kiln/core` checks the value 
 
 ## Resource files
 
-One YAML file per resource, in the `schemas` directory. The core vocabulary:
+One YAML file (`.yaml` or `.yml`) per resource, directly in the `schemas` directory; subdirectories are not read. The core vocabulary:
 
 | Key             | Required | Meaning                                       |
 | --------------- | -------- | --------------------------------------------- |
