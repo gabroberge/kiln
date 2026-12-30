@@ -26,6 +26,7 @@ export type { Generator } from "./generator.ts";
 export { createGenerator } from "./generator.ts";
 export type { JsonObject, JsonPrimitive, JsonValue } from "./json.ts";
 export { canonicalJson, toJsonValue } from "./json.ts";
+export { listOwnedFiles } from "./owned-files.ts";
 export { GENERATED_CODE_MARKER, hasOwnershipMarker } from "./ownership-marker.ts";
 export type { PathInspection, ResolvedPathInspection, SymlinkPathInspection } from "./path-inspection.ts";
 export {
@@ -65,6 +66,17 @@ export type {
 	ValidationRuleArguments
 } from "./plugin.ts";
 export { collectPluginIdentities, composePlugins, generationUnit, resourceUnit } from "./plugin.ts";
+export type {
+	ApplyInput,
+	ArtifactChange,
+	ArtifactMutation,
+	CreateArtifact,
+	DeleteArtifact,
+	ReconcileInput,
+	UnchangedArtifact,
+	UpdateArtifact
+} from "./reconciliation.ts";
+export { applyChanges, pendingMutations, reconcile } from "./reconciliation.ts";
 export type { DuplicatePathPolicy } from "./repo-path.ts";
 export {
 	assertWithinOwnedRoots,
