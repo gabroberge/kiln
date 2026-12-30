@@ -43,7 +43,7 @@ fields:
 | `fields.<name>.references.as`       | Name under which the referenced row is reachable. By default the field name without `Id`    |
 | `fields.<name>.references.inverse`  | Name of the collection the referenced resource gets. Without it, there is none              |
 
-A column is named after its field in snake case and accepts `NULL` only when the field sets `nullable`. A resource with `identity.id` has an identifier column named `id`.
+A column is named after its field in snake case. It accepts `NULL` when the field sets `nullable`, and also when a row can be created without a value for it: the field is not `required` and has no `default`. A resource with `identity.id` has an identifier column named `id`.
 
 The plugin refuses a reference to a resource that does not exist or has no identifier, a reference whose field is not of the type of identifiers, and names that collide on either side of a reference.
 

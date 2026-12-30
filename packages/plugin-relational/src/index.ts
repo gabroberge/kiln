@@ -5,6 +5,7 @@ export type {
 	InverseReference,
 	RelationalColumn,
 	RelationalReference,
-	RelationalTable
+	RelationalTable,
+	RelationalTimestamps
 } from "./relational-table.ts";
 export { inverseReferencesOf, RELATIONAL_TABLE, relationalTablesOf } from "./relational-table.ts";

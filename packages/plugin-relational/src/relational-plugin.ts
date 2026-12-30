@@ -107,7 +107,7 @@ function columnOf(
 	const column: RelationalColumn = {
 		field: name,
 		name: conventions.columnName(name),
-		nullable: field.nullable === true,
+		nullable: field.nullable === true || (field.required !== true && field.default === undefined),
 		type: field.type,
 		unique: overlay?.unique === true
 	};
@@ -237,9 +237,15 @@ function tableOf({ concerns, resource, validated }: DeriveContext): RelationalTa
 			columnOf(name, field, resource, validated, conventions)
 		),
 		entity: resource.entity,
-		name: overlay.table ?? conventions.tableName(resource.entity),
-		timestamps: overlay.timestamps === true
+		name: overlay.table ?? conventions.tableName(resource.entity)
 	};
+
+	if (overlay.timestamps === true) {
+		table.timestamps = {
+			createdAt: conventions.columnName("createdAt"),
+			updatedAt: conventions.columnName("updatedAt")
+		};
+	}
 
 	if (resource.identity.id) {
 		table.identifier = conventions.identifier;

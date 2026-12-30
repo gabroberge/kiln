@@ -135,8 +135,7 @@ describe("relational plugin", () => {
 			],
 			entity: "Product",
 			identifier: "integer",
-			name: "product",
-			timestamps: false
+			name: "product"
 		});
 	});
 
@@ -146,7 +145,23 @@ describe("relational plugin", () => {
 		const table = tableOf({ ...CATEGORY, entity: "GiftCard", table: "gift_cards", timestamps: true });
 
 		expect(table?.name).toBe("gift_cards");
-		expect(table?.timestamps).toBe(true);
+		expect(table?.timestamps).toStrictEqual({ createdAt: "created_at", updatedAt: "updated_at" });
+	});
+
+	it("lets a column be null when a row can be created without a value for it", () => {
+		expect.assertions(1);
+
+		const fields = {
+			notes: { type: "string" },
+			position: { default: 0, type: "integer" },
+			title: { required: true, type: "string" }
+		};
+
+		const nullable = tableOf({ ...CATEGORY, entity: "Shelf", fields })?.columns.map(
+			(column) => `${column.field}: ${String(column.nullable)}`
+		);
+
+		expect(nullable).toStrictEqual(["notes: true", "position: false", "title: false"]);
 	});
 
 	it("derives the table name from the entity", () => {

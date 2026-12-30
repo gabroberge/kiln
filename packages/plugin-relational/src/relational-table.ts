@@ -22,6 +22,10 @@ export interface RelationalColumn {
 	maxLength?: number;
 	/** Name of the column in the table. */
 	name: string;
+	/**
+	 * Whether the column accepts `NULL`: the field is nullable, or a row can be created without a
+	 * value for it and it has no default.
+	 */
 	nullable: boolean;
 	reference?: RelationalReference;
 	type: FieldType;
@@ -44,8 +48,14 @@ export interface RelationalTable {
 	/** `undefined` when the resource has no identifier. The identifier column is named `id`. */
 	identifier?: IdentifierKind;
 	name: string;
-	/** Whether the table records when each row was created and last updated. */
-	timestamps: boolean;
+	/** Present when the table records when each row was created and last updated. */
+	timestamps?: RelationalTimestamps;
+}
+
+/** The columns that record when a row was created and last updated, by column name. */
+export interface RelationalTimestamps {
+	createdAt: string;
+	updatedAt: string;
 }
 
 interface TableSource {
