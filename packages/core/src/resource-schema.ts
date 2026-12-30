@@ -70,7 +70,7 @@ const validatorType = type("string > 0").or(
 	)
 );
 
-export const fieldSpecType: Type<object> = type({
+const fieldSpecType: Type<object> = type({
 	"+": "ignore",
 	"default?": "boolean | number | string",
 	"enum?": type("string > 0").describe("the name of an entry of the resource's enums; used when type is enum"),
@@ -81,13 +81,13 @@ export const fieldSpecType: Type<object> = type({
 	"validate?": validatorType.array()
 });
 
-export const enumSpecType: Type<object> = type({
+const enumSpecType: Type<object> = type({
 	"+": "ignore",
 	typeName: "string > 0",
 	values: "string[]"
 });
 
-export const resourceIdentityType: Type<object> = type({
+const resourceIdentityType: Type<object> = type({
 	"+": "ignore",
 	id: type("boolean").describe("whether the resource has a primary identifier")
 });

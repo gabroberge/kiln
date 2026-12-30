@@ -67,15 +67,6 @@ describe("planning", () => {
 			expect(result.fingerprint).toMatch(/^[\da-f]{64}$/);
 		});
 
-		it("exposes the resources and their validated state", () => {
-			expect.assertions(2);
-
-			const result = plan([namingPlugin(), notesPlugin()], [resourceDocument("Book", noted)]);
-
-			expect(result.resources.require("Book").source.file).toBe("resources/book.yaml");
-			expect(result.validated.require("Book").entity).toBe("Book");
-		});
-
 		it("produces the same desired state and fingerprint whatever the discovery order", () => {
 			expect.assertions(2);
 

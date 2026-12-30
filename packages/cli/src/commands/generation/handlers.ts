@@ -8,7 +8,7 @@ import {
 	generate,
 	loadPlanInput,
 	seal
-} from "@kiln/core";
+} from "@kiln/core/engine";
 
 import type { CliCommandOptions, CliCommandResult } from "../../shared/index.ts";
 

@@ -2,7 +2,7 @@ import type { Constraints } from "./constraints.ts";
 import type { Diagnostic } from "./diagnostics.ts";
 import { ResourceValidationError } from "./diagnostics.ts";
 import type { Capabilities, ResourceSetValidationContext, ResourceSetValidator, ResourceValidator } from "./plugin.ts";
-import { applySchema, constraintNameOf, resourceSchemaType } from "./resource-schema.ts";
+import { applySchema, constraintNameOf } from "./resource-schema.ts";
 import type { Resource } from "./resource.ts";
 import type { ResourceSchemaHandle, ValidatedResource } from "./schema-handles.ts";
 import { issueValidatedResource } from "./schema-handles.ts";
@@ -15,18 +15,12 @@ export interface ResourceValidationParts {
 }
 
 /**
- * Validates one resource in three stages: the core vocabulary, then every plugin overlay, then
- * the semantic checks. A stage runs only when the previous one found nothing, and reports all of
- * its findings together.
+ * Validates one resource in two stages: every plugin overlay, then the semantic checks. The
+ * second runs only when the first found nothing, and each reports all of its findings together.
+ * The core vocabulary was checked when the resource was parsed.
  */
 export function validateResource(resource: Resource, parts: ResourceValidationParts): ValidatedResource {
 	const origin = { file: resource.source.file, resource: resource.entity };
-	const core = applySchema(resourceSchemaType, resource, origin);
-
-	if (!core.ok) {
-		throw new ResourceValidationError(core.diagnostics);
-	}
-
 	const validated = issueValidatedResource(resource.entity, applyOverlays(resource, parts.schemas));
 	const diagnostics: Diagnostic[] = [];
 

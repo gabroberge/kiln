@@ -8,7 +8,7 @@ import { normalizeErrorMessage } from "./error-message.ts";
 import type { PlanInput } from "./planning.ts";
 import { discoverResourceDocuments } from "./resource-discovery.ts";
 
-export const KILN_CONFIG_FILE = "kiln.config.mts";
+const KILN_CONFIG_FILE = "kiln.config.mts";
 
 export interface Project {
 	config: KilnConfig;

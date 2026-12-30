@@ -31,7 +31,6 @@ export interface CreateArtifact {
 
 export interface DeleteArtifact {
 	kind: "delete";
-	previous: string;
 	relativePath: string;
 }
 
@@ -49,15 +48,13 @@ export interface UnchangedArtifact {
 export interface UpdateArtifact {
 	contents: string;
 	kind: "update";
-	previous: string;
 	relativePath: string;
 }
 
 /**
  * Executes a reconciliation. The changes are a plan, not an authorization: whatever they say,
  * a path is mutated only if it lies inside the roots given here and, looked at again just before
- * the mutation, is absent or a regular file carrying the ownership marker. `previous` is never
- * taken as proof of ownership.
+ * the mutation, is absent or a regular file carrying the ownership marker.
  *
  * Another process can still replace a path between that last look and the rename or unlink.
  */
@@ -98,10 +95,8 @@ export function reconcile(input: ReconcileInput): ArtifactChange[] {
 	const obsoletePaths = input.recorded.paths.filter((relativePath) => !desiredPaths.has(relativePath));
 
 	for (const relativePath of [...new Set(obsoletePaths)].sort(compareText)) {
-		const previous = readDeletableFile(input.repoRoot, relativePath);
-
-		if (previous !== undefined) {
-			changes.push({ kind: "delete", previous, relativePath });
+		if (isDeletableFile(input.repoRoot, relativePath)) {
+			changes.push({ kind: "delete", relativePath });
 		}
 	}
 
@@ -123,33 +118,27 @@ function compareWithDisk(repoRoot: string, file: GeneratedFile): ArtifactChange 
 		return { kind: "unchanged", relativePath: file.relativePath };
 	}
 
-	return { contents: file.contents, kind: "update", previous, relativePath: file.relativePath };
+	return { contents: file.contents, kind: "update", relativePath: file.relativePath };
 }
 
 function deleteOwnedFile(repoRoot: string, relativePath: string): void {
-	if (readDeletableFile(repoRoot, relativePath) !== undefined) {
+	if (isDeletableFile(repoRoot, relativePath)) {
 		fs.unlinkSync(absolutePathOf(repoRoot, relativePath));
 	}
 }
 
 /**
- * Contents of a recorded artifact that may be deleted: a regular file that still carries the
- * marker. Anything else at the path is no longer Kiln's and is left alone.
+ * Whether a recorded artifact may be deleted: it is a regular file that still carries the marker.
+ * Anything else at the path is no longer Kiln's and is left alone.
  */
-function readDeletableFile(repoRoot: string, relativePath: string): string | undefined {
+function isDeletableFile(repoRoot: string, relativePath: string): boolean {
 	const inspection = inspectRepoPath(repoRoot, relativePath);
 
 	if (inspection.status !== "file") {
-		return undefined;
+		return false;
 	}
 
-	const contents = fs.readFileSync(inspection.absolutePath, "utf8");
-
-	if (!hasOwnershipMarker(contents)) {
-		return undefined;
-	}
-
-	return contents;
+	return hasOwnershipMarker(fs.readFileSync(inspection.absolutePath, "utf8"));
 }
 
 /**

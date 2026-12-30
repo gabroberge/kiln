@@ -2,11 +2,15 @@
 
 The Kiln engine and the API plugins are written against.
 
-- For plugin authors: `defineKilnConfig`, the `Plugin` type, the registry, and the `define*` functions for schemas, concerns, capabilities, constraints and derivations. See [Writing plugins](../../docs/plugins.md).
-- For tools built on Kiln: `loadPlanInput`, then `generate`, `diff`, `seal` and `check`, which are what the `kiln` command calls. See [Architecture](../../docs/architecture.md).
+The package has two entry points:
+
+- `@kiln/core`, for plugin authors: `defineKilnConfig`, the `Plugin` type, the registry, and the `define*` functions for schemas, concerns, capabilities, constraints and derivations. See [Writing plugins](../../docs/plugins.md).
+- `@kiln/core/engine`, for tools built on Kiln: `loadPlanInput`, then `generate`, `diff`, `seal` and `check`, which are what the `kiln` command calls, and the resource authoring functions. See [Architecture](../../docs/architecture.md).
+
+Neither exposes the functions that write to the working tree: a plugin returns files, and only a generation writes them.
 
 ```ts
-import { check, formatCheckResult, loadPlanInput } from "@kiln/core";
+import { check, formatCheckResult, loadPlanInput } from "@kiln/core/engine";
 
 const result = check(await loadPlanInput(process.cwd()));
 
