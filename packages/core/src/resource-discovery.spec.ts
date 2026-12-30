@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { discoverResourceDocuments } from "./resource-discovery.ts";
+import { discoverResourceDocuments, readResourceFiles } from "./resource-discovery.ts";
 import { createTemporaryDirectory, removeTemporaryDirectory, writeFiles } from "./testing/temporary-directory.ts";
 
 describe("resource-discovery", () => {
@@ -67,6 +67,29 @@ describe("resource-discovery", () => {
 			writeFiles(repo, { "resources/book.yaml": "entity: [unclosed\n" });
 
 			expect(() => discoverResourceDocuments(repo, "resources")).toThrow(/^resources\/book\.yaml: /);
+		});
+	});
+
+	describe(readResourceFiles, () => {
+		it("returns a file whose YAML cannot be parsed with its error, next to the others", () => {
+			expect.assertions(3);
+
+			writeFiles(repo, {
+				"resources/author.yaml": "entity: Author\n",
+				"resources/book.yaml": "entity: [unclosed\n"
+			});
+
+			const [author, book] = readResourceFiles(repo, "resources");
+
+			expect(author).toStrictEqual({ raw: { entity: "Author" }, sourceFile: "resources/author.yaml" });
+			expect(book?.sourceFile).toBe("resources/book.yaml");
+			expect(Object.keys(book ?? {})).toContain("error");
+		});
+
+		it("has no files when the directory does not exist", () => {
+			expect.assertions(1);
+
+			expect(readResourceFiles(repo, "resources")).toStrictEqual([]);
 		});
 	});
 });

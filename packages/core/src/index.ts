@@ -1,4 +1,6 @@
 export { KILN_METADATA_DIRECTORY, writeFileAtomic, writeMetadataFile } from "./atomic-write.ts";
+export type { AuthoringContract, AuthoringExtension } from "./authoring-contract.ts";
+export { CORE_OWNER, describeAuthoring } from "./authoring-contract.ts";
 export type {
 	ArtifactFinding,
 	ArtifactFindingKind,
@@ -24,6 +26,8 @@ export type {
 export { createDerivationRegistry, defineDerivation } from "./derivations.ts";
 export type { DesiredState, DesiredStateCandidate } from "./desired-state.ts";
 export { admitDesiredState } from "./desired-state.ts";
+export type { DocumentInspection, RegisteredKey } from "./document-inspection.ts";
+export { inspectDocument } from "./document-inspection.ts";
 export type { DiffResult } from "./diff.ts";
 export { diff, formatDiffResult } from "./diff.ts";
 export type { Diagnostic } from "./diagnostics.ts";
@@ -116,8 +120,18 @@ export {
 } from "./repo-path.ts";
 export type { ResourceCollection } from "./resource-collection.ts";
 export { createResourceCollection } from "./resource-collection.ts";
-export type { ResourceDocument } from "./resource-discovery.ts";
-export { discoverResourceDocuments } from "./resource-discovery.ts";
+export type {
+	AuthoringInput,
+	CreatedResource,
+	ResourceInspection,
+	ResourceReport,
+	ResourceStatus
+} from "./resource-authoring.ts";
+export { createResource, formatResourceReports, inspectResource, validateResources } from "./resource-authoring.ts";
+export type { ResourceDocument, ResourceFile, UnreadableResourceFile } from "./resource-discovery.ts";
+export { discoverResourceDocuments, readResourceFiles } from "./resource-discovery.ts";
+export type { ResourceName } from "./resource-name.ts";
+export { parseResourceName } from "./resource-name.ts";
 export type {
 	EnumSpec,
 	FieldSpec,
