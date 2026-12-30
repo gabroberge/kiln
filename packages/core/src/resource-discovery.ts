@@ -13,12 +13,20 @@ export interface ResourceDocument {
 	sourceFile: string;
 }
 
+export type ResourceFile = ResourceDocument | UnreadableResourceFile;
+
+/** A resource file whose YAML could not be parsed. */
+export interface UnreadableResourceFile {
+	error: string;
+	sourceFile: string;
+}
+
 const RESOURCE_FILE = /\.ya?ml$/;
 
 /**
  * Reads every `.yaml` / `.yml` file directly inside `schemasDirectory`, in file-name order.
- * A missing directory and a directory without resource files are errors: generating nothing is
- * never a successful run.
+ * A missing directory, a directory without resource files and a file that is not YAML are
+ * errors: generating nothing, or from part of the resources, is never a successful run.
  */
 export function discoverResourceDocuments(repoRoot: string, schemasDirectory: string): ResourceDocument[] {
 	const directory = path.resolve(repoRoot, schemasDirectory);
@@ -27,24 +35,45 @@ export function discoverResourceDocuments(repoRoot: string, schemasDirectory: st
 		throw new Error(`Resource schema directory not found: ${directory}`);
 	}
 
-	const fileNames = fs
-		.readdirSync(directory)
-		.filter((name) => RESOURCE_FILE.test(name))
-		.sort(compareText);
+	const files = readResourceFiles(repoRoot, schemasDirectory);
 
-	if (fileNames.length === 0) {
+	if (files.length === 0) {
 		throw new Error(`No resource YAML files found in ${directory}`);
 	}
 
-	return fileNames.map((name) => readResourceDocument(repoRoot, path.join(directory, name)));
+	return files.map((file) => {
+		if ("error" in file) {
+			throw new Error(`${file.sourceFile}: ${file.error}`);
+		}
+
+		return file;
+	});
 }
 
-function readResourceDocument(repoRoot: string, absolutePath: string): ResourceDocument {
+/**
+ * Like {@link discoverResourceDocuments}, for tools that report on resource files one by one:
+ * a file that is not YAML is returned with its error, and a missing directory has no files.
+ */
+export function readResourceFiles(repoRoot: string, schemasDirectory: string): ResourceFile[] {
+	const directory = path.resolve(repoRoot, schemasDirectory);
+
+	if (fs.statSync(directory, { throwIfNoEntry: false })?.isDirectory() !== true) {
+		return [];
+	}
+
+	return fs
+		.readdirSync(directory)
+		.filter((name) => RESOURCE_FILE.test(name))
+		.sort(compareText)
+		.map((name) => readResourceFile(repoRoot, path.join(directory, name)));
+}
+
+function readResourceFile(repoRoot: string, absolutePath: string): ResourceFile {
 	const sourceFile = toRepoPath(repoRoot, absolutePath);
 
 	try {
 		return { raw: parse(fs.readFileSync(absolutePath, "utf8")), sourceFile };
 	} catch (error) {
-		throw new Error(`${sourceFile}: ${normalizeErrorMessage(error)}`, { cause: error });
+		return { error: normalizeErrorMessage(error), sourceFile };
 	}
 }
