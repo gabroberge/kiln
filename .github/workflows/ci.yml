@@ -53,8 +53,53 @@ jobs:
             - name: Oxfmt
               run: bun run format:check
 
-    packages:
+    build:
         needs: oxfmt
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: ./.github/actions/setup-bun-with-cache
+
+            - name: Build
+              run: bunx turbo run build
+              env:
+                  TURBO_API: ${{ secrets.TURBO_API }}
+                  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+                  TURBO_TEAM: kiln
+
+            - uses: actions/upload-artifact@v7.0.2
+              with:
+                  name: dist
+                  path: packages/*/dist
+                  if-no-files-found: error
+                  retention-days: 1
+
+    lint:
+        needs: build
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            - uses: ./.github/actions/setup-bun-with-cache
+
+            - uses: actions/download-artifact@v8.0.2
+              with:
+                  name: dist
+                  path: packages
+
+            - name: Lint
+              run: bunx turbo run lint --affected
+              env:
+                  TURBO_API: ${{ secrets.TURBO_API }}
+                  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+                  TURBO_TEAM: kiln
+                  TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+    typecheck:
+        needs: build
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
@@ -64,8 +109,98 @@ jobs:
 
             - uses: ./.github/actions/setup-bun-with-cache
 
-            - name: Build, lint, and test
-              run: bunx turbo run build lint test --affected
+            - uses: actions/download-artifact@v8.0.2
+              with:
+                  name: dist
+                  path: packages
 
             - name: Typecheck
-              run: bun run typecheck
+              run: bunx turbo run typecheck --affected
+              env:
+                  TURBO_API: ${{ secrets.TURBO_API }}
+                  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+                  TURBO_TEAM: kiln
+                  TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+    test:
+        needs: build
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: ./.github/actions/setup-bun-with-cache
+
+            - name: Test with coverage
+              run: bunx turbo run test:coverage --concurrency=2
+              env:
+                  TURBO_API: ${{ secrets.TURBO_API }}
+                  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+                  TURBO_TEAM: kiln
+
+            - name: Merge coverage
+              run: bun run coverage:merge
+
+            - uses: actions/upload-artifact@v7.0.2
+              with:
+                  name: coverage
+                  path: coverage/coverage-final.json
+                  if-no-files-found: error
+                  retention-days: 1
+
+    fallow-dead-code:
+        needs: oxfmt
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: ./.github/actions/setup-bun-with-cache
+
+            - name: Fallow dead code
+              run: bun run fallow:dead-code
+
+    fallow-duplication:
+        needs: oxfmt
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: ./.github/actions/setup-bun-with-cache
+
+            - name: Fallow duplication
+              run: bun run fallow:duplication -- --fail-on-findings
+
+    fallow-health:
+        needs: test
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            - uses: ./.github/actions/setup-bun-with-cache
+
+            - uses: actions/download-artifact@v8.0.2
+              with:
+                  name: coverage
+                  path: coverage
+
+            - name: Fallow health
+              run: bun run fallow:health -- --coverage coverage/coverage-final.json
+
+    ci-complete:
+        if: ${{ always() }}
+        needs:
+            - commitlint
+            - oxfmt
+            - build
+            - lint
+            - typecheck
+            - test
+            - fallow-dead-code
+            - fallow-duplication
+            - fallow-health
+        runs-on: ubuntu-latest
+        steps:
+            - name: Require every job to succeed
+              if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+              run: exit 1

@@ -1,13 +1,15 @@
 // @ts-check
 import eslint from "@eslint/js";
+import sheriff from "@softarc/eslint-plugin-sheriff";
 import vitest from "@vitest/eslint-plugin";
+import absolute from "eslint-plugin-absolute";
 import perfectionist from "eslint-plugin-perfectionist";
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
 	{
-		ignores: ["commitlint.config.mjs", "eslint.config.mjs"]
+		ignores: ["commitlint.config.mjs", "eslint.config.mjs", "**/fixtures/**", "**/lint-staged.config.mjs"]
 	},
 	eslint.configs.recommended,
 	tseslint.configs.strictTypeChecked,
@@ -113,7 +115,14 @@ export default defineConfig(
 					enforce: [{ blankLine: "always", prev: "*", next: "method" }]
 				}
 			],
+			"no-ternary": "error",
 			"preserve-caught-error": "error"
+		}
+	},
+	{
+		plugins: { absolute },
+		rules: {
+			"absolute/no-inline-object-types": ["warn", { minProperties: 1 }]
 		}
 	},
 	{
@@ -126,6 +135,16 @@ export default defineConfig(
 			"perfectionist/sort-objects": "error",
 			"perfectionist/sort-switch-case": "error"
 		}
+	},
+	{
+		files: ["**/*.controller.ts"],
+		rules: {
+			"perfectionist/sort-classes": "off"
+		}
+	},
+	{
+		files: ["packages/*/src/**/*.ts"],
+		extends: [sheriff.configs.all]
 	},
 	{
 		files: ["**/*.{spec,e2e-spec}.ts"],

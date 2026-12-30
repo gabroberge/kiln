@@ -1,3 +1,3 @@
-import { run } from "./index.js";
+import { run } from "./program.ts";
 
 await run();

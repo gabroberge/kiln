@@ -1,6 +1,6 @@
 import type { Command } from "commander";
 
-import { writeCliResult } from "../../result.js";
+import { writeCliResult } from "../../shared/index.ts";
 
 /** Registers the `resource` command group and returns its nested `Command`. */
 export function registerResourceCommands(program: Command): Command {
