@@ -22,7 +22,7 @@ function run(plugins: readonly Plugin[], resources: readonly Resource[]): Pipeli
 	return runPipeline(createGenerator(plugins), {
 		repoRoot: REPO,
 		resources: createResourceCollection(resources),
-		srcRoot: `${REPO}/src`
+		srcRoot: "src"
 	});
 }
 

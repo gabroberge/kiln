@@ -60,10 +60,10 @@ Two units producing the same path is an error.
 A plugin declares where it generates. Kiln writes nowhere else, and looks only there for files to clean up.
 
 ```ts
-registry.ownedRoot(({ concerns, srcRoot }) => [path.join(srcRoot, concerns.require(LAYOUT).modelsDirectory)]);
+registry.ownedRoot(({ concerns, srcRoot }) => [path.posix.join(srcRoot, concerns.require(LAYOUT).modelsDirectory)]);
 ```
 
-The locator returns directories or single files, absolute or relative to the repository root. It receives `repoRoot`, `srcRoot` (absolute), the resources, their validated state, and the concerns and capabilities. Keep a root narrow: it should hold generated files only.
+The locator returns directories or single files, absolute or relative to the repository root. It receives `srcRoot`, the configured source root relative to the repository root, as units do, along with `repoRoot` (absolute), the resources, their validated state, and the concerns and capabilities. Keep a root narrow: it should hold generated files only.
 
 ## Schema extensions
 

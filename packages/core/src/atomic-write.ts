@@ -10,13 +10,15 @@ export const KILN_METADATA_DIRECTORY = ".kiln";
 
 /**
  * Replaces `absolutePath` with `contents` through a temporary file in the same directory and a
- * rename, so that a reader never sees a partial file. The directory must already exist.
+ * rename, so that a reader never sees a partial file. The contents are flushed to disk before
+ * the rename, and a file that is replaced keeps its permissions. The directory must already exist.
  */
 export function writeFileAtomic(absolutePath: string, contents: string): void {
 	const temporaryPath = temporarySiblingPath(absolutePath);
+	const replaced = fs.statSync(absolutePath, { throwIfNoEntry: false });
 
 	try {
-		fs.writeFileSync(temporaryPath, contents, { flag: "wx" });
+		writeFlushed(temporaryPath, contents, replaced?.mode);
 		fs.renameSync(temporaryPath, absolutePath);
 	} catch (error) {
 		fs.rmSync(temporaryPath, { force: true });
@@ -45,4 +47,20 @@ function temporarySiblingPath(absolutePath: string): string {
 	const token = randomBytes(8).toString("hex");
 
 	return path.join(path.dirname(absolutePath), `.${path.basename(absolutePath)}.${process.pid}.${token}.tmp`);
+}
+
+function writeFlushed(absolutePath: string, contents: string, mode: number | undefined): void {
+	const descriptor = fs.openSync(absolutePath, "wx");
+
+	try {
+		fs.writeFileSync(descriptor, contents);
+
+		if (mode !== undefined) {
+			fs.fchmodSync(descriptor, mode);
+		}
+
+		fs.fsyncSync(descriptor);
+	} finally {
+		fs.closeSync(descriptor);
+	}
 }

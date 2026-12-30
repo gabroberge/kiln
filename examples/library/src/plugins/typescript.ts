@@ -8,7 +8,7 @@ import type {
 	ResourceSetValidationContext,
 	ValidatedResources
 } from "@kiln/core";
-import { defineResourceSchema, resourceUnit, templateFile, toRepoPath } from "@kiln/core";
+import { defineResourceSchema, resourceUnit, templateFile } from "@kiln/core";
 import type { Type } from "arktype";
 import { type } from "arktype";
 import path from "node:path";
@@ -67,14 +67,14 @@ export function typescriptPlugin(): Plugin {
 			registry.template(MODEL_TEMPLATE, templateFile(import.meta.url, "./typescript-model.hbs"));
 			registry.unit(resourceUnit("library.typescript.model", emitModel));
 			registry.ownedRoot(({ concerns, srcRoot }) => [
-				path.join(srcRoot, concerns.require(LAYOUT).modelsDirectory)
+				path.posix.join(srcRoot, concerns.require(LAYOUT).modelsDirectory)
 			]);
 		}
 	};
 }
 
 function emitModel(context: ResourceEmitContext): GeneratedFile[] {
-	const { concerns, derivations, repoRoot, resource, srcRoot, templates, validated } = context;
+	const { concerns, derivations, resource, srcRoot, templates, validated } = context;
 
 	if (!generatesTypes(validated, resource.entity)) {
 		return [];
@@ -83,7 +83,7 @@ function emitModel(context: ResourceEmitContext): GeneratedFile[] {
 	const layout = concerns.require(LAYOUT);
 	const references = derivations.require(REFERENCES);
 	const targets = [...new Set(references.map((reference) => reference.target))];
-	const directory = toRepoPath(repoRoot, path.join(srcRoot, layout.modelsDirectory));
+	const directory = path.posix.join(srcRoot, layout.modelsDirectory);
 
 	const contents = templates.render(MODEL_TEMPLATE, {
 		entity: resource.entity,

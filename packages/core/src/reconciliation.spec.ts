@@ -169,6 +169,84 @@ describe("reconciliation", () => {
 
 			expect(kinds(reconcileRepo(desiredState([], ["docs"]), ["docs/loan.md"]))).toStrictEqual([]);
 		});
+
+		it("keeps a recorded artifact that is another name of a desired file", () => {
+			expect.assertions(1);
+
+			writeFiles(repo, { "notes/book.md": book.contents });
+			fs.linkSync(path.join(repo, "notes/book.md"), path.join(repo, "notes/Book.md"));
+
+			expect(kinds(reconcileRepo(desiredState([book]), ["notes/Book.md"]))).toStrictEqual([
+				"unchanged notes/book.md"
+			]);
+		});
+
+		describe("when a generated path changes between file and directory", () => {
+			const page = markedFile("notes/book", "# Book\n");
+			const chapter = markedFile("notes/book/chapter.md", "# Chapter\n");
+
+			it("plans a file where a directory held only recorded artifacts", () => {
+				expect.assertions(1);
+
+				writeFiles(repo, {
+					"notes/book/chapter.md": chapter.contents,
+					"notes/book/part/one.md": stale.contents
+				});
+
+				const recorded = ["notes/book/chapter.md", "notes/book/part/one.md"];
+
+				expect(kinds(reconcileRepo(desiredState([page]), recorded))).toStrictEqual([
+					"create notes/book",
+					"delete notes/book/chapter.md",
+					"delete notes/book/part/one.md"
+				]);
+			});
+
+			it("refuses a file where the directory holds anything else", () => {
+				expect.assertions(1);
+
+				writeFiles(repo, { "notes/book/chapter.md": chapter.contents, "notes/book/mine.md": "By hand.\n" });
+
+				expect(() => reconcileRepo(desiredState([page]), ["notes/book/chapter.md"])).toThrow(
+					'Cannot generate: "notes/book" is not a regular file'
+				);
+			});
+
+			it("plans a directory where a recorded artifact was a file", () => {
+				expect.assertions(1);
+
+				writeFiles(repo, { "notes/book": page.contents });
+
+				expect(kinds(reconcileRepo(desiredState([chapter]), ["notes/book"]))).toStrictEqual([
+					"create notes/book/chapter.md",
+					"delete notes/book"
+				]);
+			});
+
+			it("refuses a directory where the file is not a recorded artifact", () => {
+				expect.assertions(1);
+
+				writeFiles(repo, { "notes/book": page.contents });
+
+				expect(() => reconcileRepo(desiredState([chapter]))).toThrow(
+					'Cannot generate: "notes/book/chapter.md" is not a regular file'
+				);
+			});
+
+			it("applies both directions", () => {
+				expect.assertions(3);
+
+				writeFiles(repo, { "notes/book/part/one.md": stale.contents });
+				apply(reconcileRepo(desiredState([page]), ["notes/book/part/one.md"]));
+
+				expect(read("notes/book")).toBe(page.contents);
+
+				apply(reconcileRepo(desiredState([chapter]), ["notes/book"]));
+
+				expect(read("notes/book/chapter.md")).toBe(chapter.contents);
+				expect(fs.readdirSync(path.join(repo, "notes"))).toStrictEqual(["book"]);
+			});
+		});
 	});
 
 	describe(pendingMutations, () => {
@@ -198,6 +276,23 @@ describe("reconciliation", () => {
 			expect(read("notes/book.md")).toBe(book.contents);
 			expect(read("notes/shelf/top/reader.md")).toBe(nested.contents);
 			expect(exists("notes/loan.md")).toBe(false);
+		});
+
+		it("removes the directories a deletion emptied, up to the owned root", () => {
+			expect.assertions(2);
+
+			writeFiles(repo, {
+				"docs/kept/mine.md": "By hand.\n",
+				"docs/kept/old/loan.md": stale.contents,
+				"notes/shelf/top/loan.md": stale.contents
+			});
+
+			const changes = reconcileRepo(desiredState([]), ["docs/kept/old/loan.md", "notes/shelf/top/loan.md"]);
+
+			apply(changes, ["notes"], ["docs/kept"]);
+
+			expect(fs.readdirSync(repo)).toStrictEqual(["docs"]);
+			expect(fs.readdirSync(path.join(repo, "docs/kept"))).toStrictEqual(["mine.md"]);
 		});
 
 		it("leaves the tree matching the desired state", () => {

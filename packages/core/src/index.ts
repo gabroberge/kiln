@@ -33,7 +33,6 @@ export type {
 	ValidationRuleArguments
 } from "./plugin.ts";
 export { composePlugins, generationUnit, resourceUnit } from "./plugin.ts";
-export { toRepoPath } from "./repo-path.ts";
 export type { ResourceCollection } from "./resource-collection.ts";
 export type {
 	EnumSpec,

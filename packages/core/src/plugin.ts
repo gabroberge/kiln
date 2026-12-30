@@ -41,8 +41,10 @@ export interface GenerationEmitContext {
 	concerns: Concerns;
 	constraints: Constraints;
 	derived: DerivedResources;
+	/** Absolute path of the repository. It differs between machines: never write it into a file. */
 	repoRoot: string;
 	resources: ResourceCollection;
+	/** The configured source root, relative to the repository root; `.` when it is the root itself. */
 	srcRoot: string;
 	templates: Templates;
 	validated: ValidatedResources;
@@ -69,6 +71,7 @@ export interface OwnedRootContext extends OwnedRootInput {
 export interface OwnedRootInput {
 	repoRoot: string;
 	resources: ResourceCollection;
+	/** The configured source root, relative to the repository root; `.` when it is the root itself. */
 	srcRoot: string;
 	validated: ValidatedResources;
 }
