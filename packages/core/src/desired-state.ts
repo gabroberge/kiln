@@ -1,5 +1,7 @@
 import path from "node:path";
 
+import { KILN_METADATA_DIRECTORY } from "./atomic-write.ts";
+import { KILN_LOCK_PATH } from "./lockfile.ts";
 import { GENERATED_CODE_MARKER, hasOwnershipMarker } from "./ownership-marker.ts";
 import type { GeneratedFile } from "./plugin.ts";
 import { assertWithinOwnedRoots, canonicalRepoPath, toRepoPath } from "./repo-path.ts";
@@ -26,6 +28,16 @@ export interface DesiredStateCandidate {
 export function admitDesiredState(repoRoot: string, candidate: DesiredStateCandidate): DesiredState {
 	const ownedRoots = [...new Set(candidate.ownedRoots.map((root) => toRepoPath(repoRoot, root)))].sort(compareText);
 	const files = canonicalFiles(repoRoot, candidate.files);
+	const reserved = ownedRoots.find(
+		(root) =>
+			root === KILN_LOCK_PATH ||
+			root === KILN_METADATA_DIRECTORY ||
+			root.startsWith(`${KILN_METADATA_DIRECTORY}/`)
+	);
+
+	if (reserved !== undefined) {
+		throw new Error(`Owned root "${reserved}" is reserved for Kiln's own files`);
+	}
 
 	assertWithinOwnedRoots(
 		files.map((file) => file.relativePath),

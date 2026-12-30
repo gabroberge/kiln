@@ -31,16 +31,16 @@ describe("reconciliation", () => {
 		return fs.existsSync(path.join(repo, relativePath));
 	}
 
-	function reconcileRepo(desired = desiredState(), sealedOwnedRoots: readonly string[] = []): ArtifactChange[] {
-		return reconcile({ desired, repoRoot: repo, sealedOwnedRoots });
+	function reconcileRepo(desired = desiredState(), recordedPaths: string[] = []): ArtifactChange[] {
+		return reconcile({ desired, recorded: { ownedRoots: [], paths: recordedPaths }, repoRoot: repo });
 	}
 
 	function apply(
 		changes: readonly ArtifactChange[],
 		ownedRoots: readonly string[] = ["notes"],
-		sealedOwnedRoots: readonly string[] = []
+		recordedOwnedRoots: readonly string[] = []
 	): void {
-		applyChanges({ changes, ownedRoots, repoRoot: repo, sealedOwnedRoots });
+		applyChanges({ changes, ownedRoots, recordedOwnedRoots, repoRoot: repo });
 	}
 
 	function link(target: string, relativePath: string): void {
@@ -56,7 +56,7 @@ describe("reconciliation", () => {
 	});
 
 	describe(reconcile, () => {
-		it("classifies desired files as create, update or unchanged and marked leftovers as delete", () => {
+		it("classifies desired files as create, update or unchanged and obsolete recorded artifacts as delete", () => {
 			expect.assertions(1);
 
 			writeFiles(repo, {
@@ -67,7 +67,7 @@ describe("reconciliation", () => {
 
 			const desired = desiredState([author, book, markedFile("notes/reader.md", "# Reader\n")]);
 
-			expect(reconcileRepo(desired)).toStrictEqual([
+			expect(reconcileRepo(desired, ["notes/loan.md", "notes/book.md", "notes/gone.md"])).toStrictEqual([
 				{ contents: author.contents, kind: "create", relativePath: "notes/author.md" },
 				{
 					contents: book.contents,
@@ -85,7 +85,7 @@ describe("reconciliation", () => {
 
 			writeFiles(repo, { "notes/loan.md": stale.contents });
 
-			reconcileRepo();
+			reconcileRepo(desiredState(), ["notes/loan.md"]);
 
 			expect(fs.readdirSync(path.join(repo, "notes"))).toStrictEqual(["loan.md"]);
 			expect(fs.readdirSync(repo)).toStrictEqual(["notes"]);
@@ -99,24 +99,32 @@ describe("reconciliation", () => {
 			expect(kinds(reconcileRepo())).toStrictEqual(["create notes/author.md", "create notes/book.md"]);
 		});
 
-		it("never considers a marked file outside the owned roots", () => {
+		it("never deletes a marked file it has no record of, even inside an owned root", () => {
 			expect.assertions(1);
 
-			writeFiles(repo, { "docs/loan.md": stale.contents, "notes-archive/loan.md": stale.contents });
+			writeFiles(repo, { "docs/loan.md": stale.contents, "notes/template.md": stale.contents });
 
 			expect(kinds(reconcileRepo())).toStrictEqual(["create notes/author.md", "create notes/book.md"]);
 		});
 
-		it("deletes marked leftovers under a root that only the last sealed state owned", () => {
+		it("deletes a recorded artifact under a root no plugin declares any more", () => {
 			expect.assertions(1);
 
-			writeFiles(repo, { "docs/loan.md": stale.contents, "docs/README.md": "Written by hand.\n" });
+			writeFiles(repo, { "docs/loan.md": stale.contents });
 
-			expect(kinds(reconcileRepo(desiredState(), ["docs"]))).toStrictEqual([
+			expect(kinds(reconcileRepo(desiredState(), ["docs/loan.md"]))).toStrictEqual([
 				"create notes/author.md",
 				"create notes/book.md",
 				"delete docs/loan.md"
 			]);
+		});
+
+		it("leaves a recorded artifact that lost its marker or is no longer a file", () => {
+			expect.assertions(1);
+
+			writeFiles(repo, { "notes/loan.md": "Taken over by hand.\n", "notes/reader.md/inner.md": "" });
+
+			expect(kinds(reconcileRepo(desiredState([]), ["notes/loan.md", "notes/reader.md"]))).toStrictEqual([]);
 		});
 
 		it("refuses a desired path occupied by a file Kiln did not generate", () => {
@@ -158,13 +166,13 @@ describe("reconciliation", () => {
 			);
 		});
 
-		it("does not look for leftovers through a symlinked owned root", () => {
+		it("does not delete a recorded artifact reached through a symlink", () => {
 			expect.assertions(1);
 
 			writeFiles(repo, { "elsewhere/loan.md": stale.contents });
 			link("elsewhere", "docs");
 
-			expect(kinds(reconcileRepo(desiredState([], ["docs"])))).toStrictEqual([]);
+			expect(kinds(reconcileRepo(desiredState([], ["docs"]), ["docs/loan.md"]))).toStrictEqual([]);
 		});
 	});
 
@@ -189,7 +197,7 @@ describe("reconciliation", () => {
 				"notes/loan.md": stale.contents
 			});
 
-			apply(reconcileRepo(desiredState([author, book, nested])));
+			apply(reconcileRepo(desiredState([author, book, nested]), ["notes/loan.md"]));
 
 			expect(read("notes/author.md")).toBe(author.contents);
 			expect(read("notes/book.md")).toBe(book.contents);
@@ -252,18 +260,17 @@ describe("reconciliation", () => {
 			expect(read("notes/book.md")).toBe("Taken over by hand.\n");
 		});
 
-		it("refuses to delete a file that lost its marker after reconciliation", () => {
+		it("leaves a file that lost its marker after reconciliation instead of deleting it", () => {
 			expect.assertions(2);
 
 			writeFiles(repo, { "notes/loan.md": stale.contents });
 
-			const changes = reconcileRepo(desiredState([]));
+			const changes = reconcileRepo(desiredState([]), ["notes/loan.md"]);
 
 			writeFiles(repo, { "notes/loan.md": "Taken over by hand.\n" });
+			apply(changes);
 
-			expect(() => {
-				apply(changes);
-			}).toThrow('Cannot generate: "notes/loan.md" exists and was not generated by Kiln');
+			expect(kinds(changes)).toStrictEqual(["delete notes/loan.md"]);
 			expect(read("notes/loan.md")).toBe("Taken over by hand.\n");
 		});
 
@@ -318,14 +325,12 @@ describe("reconciliation", () => {
 		});
 
 		it("does not delete through a symlink", () => {
-			expect.assertions(2);
+			expect.assertions(1);
 
 			writeFiles(repo, { "elsewhere/loan.md": stale.contents });
 			link("elsewhere", "notes");
+			apply([{ kind: "delete", previous: stale.contents, relativePath: "notes/loan.md" }]);
 
-			expect(() => {
-				apply([{ kind: "delete", previous: stale.contents, relativePath: "notes/loan.md" }]);
-			}).toThrow('Cannot generate: "notes/loan.md" passes through a symbolic link at "notes"');
 			expect(exists("elsewhere/loan.md")).toBe(true);
 		});
 

@@ -1,8 +1,8 @@
-import { readLockfile } from "./lockfile.ts";
 import type { PlanInput } from "./planning.ts";
 import { planWorkspaceGeneration } from "./planning.ts";
 import type { ArtifactChange } from "./reconciliation.ts";
 import { pendingMutations, reconcile } from "./reconciliation.ts";
+import { readRecordedArtifacts } from "./recorded-artifacts.ts";
 
 export interface DiffResult {
 	changes: ArtifactChange[];
@@ -14,9 +14,9 @@ export interface DiffResult {
  */
 export function diff(input: PlanInput): DiffResult {
 	const plan = planWorkspaceGeneration(input);
-	const sealedOwnedRoots = readLockfile(input.repoRoot)?.ownedRoots ?? [];
+	const recorded = readRecordedArtifacts(input.repoRoot);
 
-	return { changes: reconcile({ desired: plan, repoRoot: input.repoRoot, sealedOwnedRoots }) };
+	return { changes: reconcile({ desired: plan, recorded, repoRoot: input.repoRoot }) };
 }
 
 export function formatDiffResult(result: DiffResult): string {

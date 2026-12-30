@@ -64,6 +64,14 @@ describe("desired state", () => {
 			expect(() => admitDesiredState(REPO, candidate)).toThrow('Duplicate generated path "notes/book.md"');
 		});
 
+		it.each([".kiln", ".kiln/cache", "kiln.lock"])("refuses %s as an owned root", (root) => {
+			expect.assertions(1);
+
+			expect(() => admitDesiredState(REPO, { files: [], ownedRoots: ["notes", root] })).toThrow(
+				`Owned root "${root}" is reserved for Kiln's own files`
+			);
+		});
+
 		it("refuses two artifacts whose paths differ only by case", () => {
 			expect.assertions(1);
 
