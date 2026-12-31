@@ -9,7 +9,7 @@
 			"path": "docs/resources/author.md"
 		},
 		{
-			"checksum": "7e480a89a64af43718351a1db7fc3a96fedff9b10fc826be95ed2161a1a2cfa5",
+			"checksum": "82c7334aed62cc1e98f03ca8213f54c1c4d47083e4c15fc8ba56aa40b5ad8e8b",
 			"path": "docs/resources/book.md"
 		},
 		{
@@ -21,7 +21,7 @@
 			"path": "src/generated/author.ts"
 		},
 		{
-			"checksum": "1d123bb6759fb7fa2ea7968b5269fef368ae2c5f87753d14356a6dabc705bc32",
+			"checksum": "979afe7c902d9c7ca310d479f00b86f6ef5a0003bf4688d9cc52e77eeb4c69c2",
 			"path": "src/generated/book.ts"
 		},
 		{
@@ -29,7 +29,7 @@
 			"path": "src/generated/loan.ts"
 		}
 	],
-	"generationFingerprint": "194398e59af50198eb8624c0e14b9dfe7f80d75934ce721fc80a4606b56c06ee",
+	"generationFingerprint": "0adce5e160702c0f58cb0f58842052af25c3895b8980ec8f8a207b2fa9650f5c",
 	"ownedRoots": [
 		"docs/resources",
 		"src/generated"

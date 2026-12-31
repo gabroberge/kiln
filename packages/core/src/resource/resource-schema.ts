@@ -15,7 +15,6 @@ export interface EnumSpec {
 export interface FieldSpec {
 	readonly default?: boolean | number | string;
 	readonly enum?: string;
-	readonly maxLength?: number;
 	readonly nullable?: boolean;
 	readonly [extension: string]: unknown;
 	readonly required?: boolean;
@@ -74,7 +73,6 @@ const fieldSpecType: Type<object> = type({
 	"+": "ignore",
 	"default?": "boolean | number | string",
 	"enum?": type("string > 0").describe("the name of an entry of the resource's enums; used when type is enum"),
-	"maxLength?": "number",
 	"nullable?": type("boolean").describe("whether null is an accepted value"),
 	"required?": type("boolean").describe("whether a value must be provided when the resource is created"),
 	type: "'boolean' | 'datetime' | 'enum' | 'integer' | 'number' | 'string'",

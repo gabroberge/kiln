@@ -29,14 +29,23 @@ A Kiln project has a `kiln.config.mts` at its root, which lists the plugins and 
 ```ts
 import type { KilnConfig } from "@kiln/core";
 import { defineKilnConfig } from "@kiln/core";
+import { standardConstraints } from "@kiln/core/constraints";
 
+import { cataloguePlugin } from "./src/plugins/catalogue.ts";
 import { docsPlugin } from "./src/plugins/docs.ts";
 import { layoutPlugin } from "./src/plugins/layout.ts";
 import { referencesPlugin } from "./src/plugins/references.ts";
 import { typescriptPlugin } from "./src/plugins/typescript.ts";
 
 const config: KilnConfig = defineKilnConfig({
-	plugins: [layoutPlugin(), referencesPlugin(), typescriptPlugin(), docsPlugin()],
+	plugins: [
+		standardConstraints(),
+		cataloguePlugin(),
+		layoutPlugin(),
+		referencesPlugin(),
+		typescriptPlugin(),
+		docsPlugin()
+	],
 	schemas: "resources",
 	srcRoot: "src"
 });
@@ -55,9 +64,9 @@ fields:
     name:
         type: string
         required: true
-        maxLength: 120
         validate:
             - notBlank
+            - maxLength: 120
     bornIn:
         type: integer
         nullable: true

@@ -1,13 +1,14 @@
 # Library example
 
-A fictional library catalogue, generated with Kiln. It has three resources (`Author`, `Book`, `Loan`) and four plugins composed in [kiln.config.mts](./kiln.config.mts):
+A fictional library catalogue, generated with Kiln. It has three resources (`Author`, `Book`, `Loan`) and, composed in [kiln.config.mts](./kiln.config.mts), the standard constraints of `@kiln/core/constraints` and five plugins:
 
-| Plugin                                    | What it shows                                                                                                         |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [layout](./src/plugins/layout.ts)         | A concern: where generated files go and how they are named. The other plugins read it.                                |
-| [references](./src/plugins/references.ts) | A schema extension (`references`), a check that every target exists, and a derivation the other plugins read.         |
-| [typescript](./src/plugins/typescript.ts) | A resource-scoped unit that renders a template into one interface per resource.                                       |
-| [docs](./src/plugins/docs.ts)             | A semantic constraint, field constraints with their documentation, and a generation-scoped unit that writes an index. |
+| Plugin                                    | What it shows                                                                                                                                      |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [layout](./src/plugins/layout.ts)         | A concern: where generated files go and how they are named. The other plugins read it.                                                             |
+| [references](./src/plugins/references.ts) | A schema extension (`references`), a check that every target exists, and a derivation the other plugins read.                                      |
+| [typescript](./src/plugins/typescript.ts) | A resource-scoped unit that renders a template into one interface per resource.                                                                    |
+| [docs](./src/plugins/docs.ts)             | A semantic constraint, the wording of the field constraints, required for documented resources, and a generation-scoped unit that writes an index. |
+| [catalogue](./src/plugins/catalogue.ts)   | A field constraint of the project's own (`isbn`), with its wording for the documentation.                                                          |
 
 The resources are in [resources/](./resources). The generated files are committed with their seal, [kiln.lock](./kiln.lock):
 

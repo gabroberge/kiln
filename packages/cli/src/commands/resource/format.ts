@@ -1,4 +1,4 @@
-import type { JsonObject, JsonValue } from "@kiln/core";
+import type { ConstraintDescription, JsonObject, JsonValue } from "@kiln/core";
 import type { AuthoringContract, ResourceInspection } from "@kiln/core/engine";
 
 /** One line per key a schema declares, then the constraints and rules that go beyond the schemas. */
@@ -14,10 +14,7 @@ export function formatAuthoringContract(contract: AuthoringContract): string {
 			"Semantic constraints",
 			contract.semanticConstraints.map((constraint) => `${constraint.id}: ${constraint.description}`)
 		),
-		section(
-			"Validation rules",
-			contract.validationRules.map((rule) => `${rule.name}: ${rule.description}`)
-		)
+		section("Field constraints", contract.constraints.map(describeConstraint))
 	);
 
 	return sections.filter((text) => text !== "").join("\n\n");
@@ -67,6 +64,20 @@ function branchesOf(schema: JsonObject): JsonObject[] {
 	});
 
 	return [schema, ...alternatives];
+}
+
+function describeConstraint(constraint: ConstraintDescription): string {
+	let line = `${constraint.name}: ${constraint.description}`;
+
+	if (constraint.argument !== undefined) {
+		line += `; argument: ${constraint.argument}`;
+	}
+
+	if (constraint.fieldTypes !== undefined) {
+		line += `; fields: ${constraint.fieldTypes.join(", ")}`;
+	}
+
+	return line;
 }
 
 function describeKey(path: string, schema: JsonObject, required: boolean): string {

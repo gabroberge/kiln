@@ -4,7 +4,7 @@ import { defineConfig } from "tsdown";
 const config: UserConfig = defineConfig({
 	clean: true,
 	dts: true,
-	entry: ["src/index.ts", "src/engine.ts"],
+	entry: ["src/index.ts", "src/engine.ts", "src/constraints.ts"],
 	format: ["esm"]
 });
 

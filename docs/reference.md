@@ -27,17 +27,16 @@ One YAML file (`.yaml` or `.yml`) per resource, directly in the `schemas` direct
 
 A field:
 
-| Key         | Required | Meaning                                                                           |
-| ----------- | -------- | --------------------------------------------------------------------------------- |
-| `type`      | yes      | `string`, `integer`, `number`, `boolean`, `datetime` or `enum`                    |
-| `enum`      | no       | Name of an entry of `enums`; used when `type` is `enum`                           |
-| `required`  | no       | Whether a value must be provided when the resource is created                     |
-| `nullable`  | no       | Whether null is an accepted value                                                 |
-| `default`   | no       | A string, number or boolean                                                       |
-| `maxLength` | no       | A number                                                                          |
-| `validate`  | no       | List of constraints: a name, or a single-key map giving the name and its argument |
+| Key        | Required | Meaning                                                                           |
+| ---------- | -------- | --------------------------------------------------------------------------------- |
+| `type`     | yes      | `string`, `integer`, `number`, `boolean`, `datetime` or `enum`                    |
+| `enum`     | no       | Name of an entry of `enums`; used when `type` is `enum`                           |
+| `required` | no       | Whether a value must be provided when the resource is created                     |
+| `nullable` | no       | Whether null is an accepted value                                                 |
+| `default`  | no       | A string, number or boolean                                                       |
+| `validate` | no       | List of constraints: a name, or a single-key map giving the name and its argument |
 
-Every other key belongs to a plugin. What the configured plugins accept is shown by `kiln resource describe`. A key that no schema declares does not stop generation, but `kiln resource validate` reports it.
+The constraints a `validate` list may name are the ones the configured plugins define; the core defines none. Every other key belongs to a plugin. What the configured plugins accept is shown by `kiln resource describe`. A key that no schema declares does not stop generation, but `kiln resource validate` reports it.
 
 ## Commands
 
@@ -82,7 +81,7 @@ Creates a resource file with the required keys. The name may be written in any c
 
 ### `kiln resource describe [--json]`
 
-Lists the keys a resource file may contain with the configured plugins: the core vocabulary, each schema extension, the semantic constraints and the documented field constraints. With `--json`, prints the schemas as JSON Schema.
+Lists the keys a resource file may contain with the configured plugins: the core vocabulary, each schema extension, the semantic constraints and the field constraints, each with the field types it applies to and the argument it takes. With `--json`, prints the schemas as JSON Schema.
 
 ### `kiln resource inspect <name> [--json]`
 

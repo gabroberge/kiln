@@ -81,22 +81,21 @@ describe("authoring contract", () => {
 			});
 		});
 
-		it("lists semantic constraints and validation rules", () => {
+		it("lists semantic constraints and the definitions of field constraints", () => {
 			expect.assertions(2);
 
-			const ISBN = defineConstraint<unknown, string>("isbn");
+			const ISBN = defineConstraint({
+				argument: type("10 | 13"),
+				description: "The value is an ISBN of that many digits.",
+				fieldTypes: ["string"],
+				name: "isbn"
+			});
 
 			const rules: Plugin = {
 				generationIdentity: 1,
 				name: "fixture-rules",
 				register(registry): void {
-					registry.constraint(ISBN, () => "isbn");
-					registry.validationRule({
-						description: "The value is an ISBN-13.",
-						fieldTypes: ["string"],
-						name: "isbn",
-						owner: "fixture.rules"
-					});
+					registry.constraint(ISBN);
 				}
 			};
 
@@ -111,12 +110,12 @@ describe("authoring contract", () => {
 					when: { equals: true, path: "generate.notes" }
 				}
 			]);
-			expect(contract.validationRules).toStrictEqual([
+			expect(contract.constraints).toStrictEqual([
 				{
-					description: "The value is an ISBN-13.",
+					argument: "10 or 13",
+					description: "The value is an ISBN of that many digits.",
 					fieldTypes: ["string"],
-					name: "isbn",
-					owner: "fixture.rules"
+					name: "isbn"
 				}
 			]);
 		});

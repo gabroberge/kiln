@@ -29,7 +29,7 @@ describe("resource-schema", () => {
 				fields: {
 					format: { enum: "format", type: "enum" },
 					pages: { default: 1, nullable: true, type: "integer", validate: ["positive", { max: 5000 }] },
-					title: { maxLength: 200, required: true, type: "string" }
+					title: { required: true, type: "string", validate: [{ maxLength: 200 }] }
 				},
 				generate: { docs: true },
 				identity: { id: true },

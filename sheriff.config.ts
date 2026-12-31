@@ -20,7 +20,8 @@ const coreLayers: Record<string, string[]> = {
 	project: ["shared", "resource", "plugin", "planning"],
 	resource: ["shared", "filesystem"],
 	"sealed-state": ["shared", "filesystem"],
-	shared: []
+	shared: [],
+	vocabulary: ["plugin"]
 };
 
 const coreLayerRules = Object.fromEntries(

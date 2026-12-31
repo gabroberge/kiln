@@ -13,9 +13,14 @@ fields:
     title:
         type: string
         required: true
-        maxLength: 200
         validate:
             - notBlank
+            - maxLength: 200
+    isbn:
+        type: string
+        required: true
+        validate:
+            - isbn
     format:
         type: enum
         enum: format

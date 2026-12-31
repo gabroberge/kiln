@@ -174,6 +174,65 @@ describe("library example", () => {
 			);
 		});
 
+		it("refuses a constraint declared against its definition, and writes nothing", () => {
+			expect.assertions(5);
+
+			write("resources/author.yaml", read("resources/author.yaml").replace("min: 1000", "min: early"));
+			write("resources/book.yaml", read("resources/book.yaml").replace("- isbn", "- isbn: 13"));
+			write("resources/loan.yaml", read("resources/loan.yaml").replace("- notBlank", "- max: 2"));
+
+			const generated = kiln(project, "generate");
+
+			expect(generated.exitCode).toBe(1);
+			expect(generated.stderr).toContain('constraint "min" argument must be a number (was "early")');
+			expect(generated.stderr).toContain('constraint "isbn" takes no argument');
+			expect(generated.stderr).toContain('constraint "max" applies to integer, number fields, not string');
+			expect(exists("src/generated")).toBe(false);
+		});
+
+		it("describes the constraints with the definitions that validate the resources", () => {
+			expect.assertions(2);
+
+			const described = kiln(project, "resource", "describe");
+
+			expect(described.stdout).toContain(
+				"  isbn: The text is an ISBN-13, with or without hyphens.; fields: string\n"
+			);
+			expect(described.stdout).toContain(
+				"  min: The value is at least the argument.; argument: a number; fields: integer, number\n"
+			);
+		});
+
+		it("takes the standard constraints from the configuration, not from the plugins that word them", () => {
+			expect.assertions(3);
+
+			write("kiln.config.mts", read("kiln.config.mts").replace("standardConstraints(),", ""));
+
+			const validated = kiln(project, "resource", "validate", "Author");
+
+			expect(validated.exitCode).toBe(1);
+			expect(validated.stdout).toContain('constraint "notBlank" is not registered');
+			expect(validated.stdout).toContain("registered: isbn");
+		});
+
+		it("refuses a documented resource whose constraint has no wording for the documentation", () => {
+			expect.assertions(3);
+
+			write(
+				"src/plugins/catalogue.ts",
+				read("src/plugins/catalogue.ts").replace(/^\s+registry\.interpretConstraint\(.*\n/m, "")
+			);
+
+			const validated = kiln(project, "resource", "validate", "Book");
+
+			expect(validated.exitCode).toBe(1);
+			expect(validated.stdout).toContain('constraint "isbn" has no "library.docs.wording" interpretation');
+
+			write("resources/book.yaml", read("resources/book.yaml").replace("docs: true", "docs: false"));
+
+			expect(kiln(project, "resource", "validate", "Book").exitCode).toBe(0);
+		});
+
 		it("refuses a reference to a resource that has no generated type", () => {
 			expect.assertions(2);
 
