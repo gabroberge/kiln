@@ -1,11 +1,11 @@
-# @kiln/plugin-arktype
+# @gabroberge/kiln-plugin-arktype
 
 A Kiln plugin that generates two [ArkType](https://arktype.io) schemas per resource: what creates it, and what updates it.
 
 ```ts
-import { defineKilnConfig } from "@kiln/core";
-import { standardConstraints } from "@kiln/core/constraints";
-import { arktypePlugin } from "@kiln/plugin-arktype";
+import { defineKilnConfig } from "@gabroberge/kiln-core";
+import { standardConstraints } from "@gabroberge/kiln-core/constraints";
+import { arktypePlugin } from "@gabroberge/kiln-plugin-arktype";
 
 export default defineKilnConfig({
 	plugins: [standardConstraints(), arktypePlugin()],
@@ -96,7 +96,7 @@ The plugin defines no constraint. It gives the standard ones, which `standardCon
 A plugin that defines a constraint of its own gives it an expression in `ARKTYPE_EXPRESSION`. The expressions of a field are intersected, and `base` is the expression of the field's type:
 
 ```ts
-import { ARKTYPE_EXPRESSION } from "@kiln/plugin-arktype";
+import { ARKTYPE_EXPRESSION } from "@gabroberge/kiln-plugin-arktype";
 
 registry.constraint(EVEN);
 registry.interpretConstraint(ARKTYPE_EXPRESSION, EVEN, (_argument, { base }) => `${base} % 2`);

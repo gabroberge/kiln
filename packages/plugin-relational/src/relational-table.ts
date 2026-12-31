@@ -1,5 +1,5 @@
-import type { Derivation, DerivedResources, FieldType, ResourceCollection } from "@kiln/core";
-import { defineDerivation } from "@kiln/core";
+import type { Derivation, DerivedResources, FieldType, ResourceCollection } from "@gabroberge/kiln-core";
+import { defineDerivation } from "@gabroberge/kiln-core";
 
 /** How the identifier of every table is stored. */
 export type IdentifierKind = "integer" | "uuid";

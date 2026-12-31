@@ -1,12 +1,12 @@
-# @kiln/plugin-sequelize
+# @gabroberge/kiln-plugin-sequelize
 
-A Kiln plugin that generates [Sequelize](https://sequelize.org) models, written with [sequelize-typescript](https://github.com/sequelize/sequelize-typescript) for Sequelize 6. It generates from the tables [`@kiln/plugin-relational`](../plugin-relational) describes, which must be in the same configuration.
+A Kiln plugin that generates [Sequelize](https://sequelize.org) models, written with [sequelize-typescript](https://github.com/sequelize/sequelize-typescript) for Sequelize 6. It generates from the tables [`@gabroberge/kiln-plugin-relational`](../plugin-relational) describes, which must be in the same configuration.
 
 ```ts
-import { defineKilnConfig } from "@kiln/core";
-import { standardConstraints } from "@kiln/core/constraints";
-import { relationalPlugin } from "@kiln/plugin-relational";
-import { sequelizePlugin } from "@kiln/plugin-sequelize";
+import { defineKilnConfig } from "@gabroberge/kiln-core";
+import { standardConstraints } from "@gabroberge/kiln-core/constraints";
+import { relationalPlugin } from "@gabroberge/kiln-plugin-relational";
+import { sequelizePlugin } from "@gabroberge/kiln-plugin-sequelize";
 
 export default defineKilnConfig({
 	plugins: [standardConstraints(), relationalPlugin(), sequelizePlugin()],

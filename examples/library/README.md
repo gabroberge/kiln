@@ -1,6 +1,6 @@
 # Library example
 
-A fictional library catalogue, generated with Kiln. It has three resources (`Author`, `Book`, `Loan`) and, composed in [kiln.config.mts](./kiln.config.mts), the standard constraints of `@kiln/core/constraints`, [`@kiln/plugin-arktype`](../../packages/plugin-arktype) and five plugins of its own:
+A fictional library catalogue, generated with Kiln. It has three resources (`Author`, `Book`, `Loan`) and, composed in [kiln.config.mts](./kiln.config.mts), the standard constraints of `@gabroberge/kiln-core/constraints`, [`@gabroberge/kiln-plugin-arktype`](../../packages/plugin-arktype) and five plugins of its own:
 
 | Plugin                                    | What it shows                                                                                                                                      |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -3,7 +3,7 @@
 A plugin is an object with a name, a generation identity and a `register` function. Everything it contributes goes through the registry it receives. The samples below come from the [library example](../examples/library), where each plugin is one file of [src/plugins](../examples/library/src/plugins).
 
 ```ts
-import type { Plugin } from "@kiln/core";
+import type { Plugin } from "@gabroberge/kiln-core";
 
 export function layoutPlugin(): Plugin {
 	return {
@@ -48,7 +48,7 @@ registry.unit(
 A generated file is `{ relativePath, contents }`. The path is relative to the repository root. The contents must carry the ownership marker on a line of their own, in whatever comment syntax suits the file:
 
 ```ts
-import { GENERATED_CODE_MARKER } from "@kiln/core";
+import { GENERATED_CODE_MARKER } from "@gabroberge/kiln-core";
 
 const contents = `<!-- ${GENERATED_CODE_MARKER} -->\n\n${body}\n`;
 ```
@@ -149,7 +149,7 @@ registry.constraint(ISBN);
 
 Kiln validates every resource against the definitions before anything is generated. A `validate` entry is refused when it names a constraint nobody defined, sits on a field of another type, or carries an argument the definition does not accept. `kiln resource describe` lists the same definitions. A constraint without `argument` takes none, and one without `fieldTypes` applies to every field.
 
-Kiln defines no constraint itself. `standardConstraints()`, from `@kiln/core/constraints`, is a plugin that defines `min`, `max`, `minLength`, `maxLength` and `notBlank` through `registry.constraint`, as any plugin would; the same entry point exports their definitions (`MIN`, `MAX`, `MIN_LENGTH`, `MAX_LENGTH`, `NOT_BLANK`). A project adds it to its configuration, or leaves it out and defines its own vocabulary. Two definitions cannot share a name.
+Kiln defines no constraint itself. `standardConstraints()`, from `@gabroberge/kiln-core/constraints`, is a plugin that defines `min`, `max`, `minLength`, `maxLength` and `notBlank` through `registry.constraint`, as any plugin would; the same entry point exports their definitions (`MIN`, `MAX`, `MIN_LENGTH`, `MAX_LENGTH`, `NOT_BLANK`). A project adds it to its configuration, or leaves it out and defines its own vocabulary. Two definitions cannot share a name.
 
 ### Interpreting a constraint
 

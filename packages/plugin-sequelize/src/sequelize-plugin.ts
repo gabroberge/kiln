@@ -4,9 +4,15 @@ import type {
 	Plugin,
 	ResourceEmitContext,
 	ResourceSchemaHandle
-} from "@kiln/core";
-import { defineResourceSchema, GENERATED_CODE_MARKER, generationUnit, resourceUnit, templateFile } from "@kiln/core";
-import { persistedTablesOf, registerPersistence, RELATIONAL_TABLE } from "@kiln/plugin-relational";
+} from "@gabroberge/kiln-core";
+import {
+	defineResourceSchema,
+	GENERATED_CODE_MARKER,
+	generationUnit,
+	resourceUnit,
+	templateFile
+} from "@gabroberge/kiln-core";
+import { persistedTablesOf, registerPersistence, RELATIONAL_TABLE } from "@gabroberge/kiln-plugin-relational";
 import type { Type } from "arktype";
 import { type } from "arktype";
 import path from "node:path";

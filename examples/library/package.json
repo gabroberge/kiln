@@ -1,5 +1,5 @@
 {
-	"name": "@kiln/example-library",
+	"name": "@gabroberge/kiln-example-library",
 	"version": "0.0.0",
 	"private": true,
 	"description": "A fictional library catalogue generated with Kiln",
@@ -12,9 +12,9 @@
 		"typecheck": "tsc -p tsconfig.json --noEmit"
 	},
 	"dependencies": {
-		"@kiln/cli": "workspace:*",
-		"@kiln/core": "workspace:*",
-		"@kiln/plugin-arktype": "workspace:*",
+		"@gabroberge/kiln-cli": "workspace:*",
+		"@gabroberge/kiln-core": "workspace:*",
+		"@gabroberge/kiln-plugin-arktype": "workspace:*",
 		"arktype": "^3.0.11"
 	}
 }

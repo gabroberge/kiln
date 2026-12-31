@@ -1,4 +1,9 @@
-import type { DerivedResources, PluginRegistry, ResourceCollection, ResourceSetValidationContext } from "@kiln/core";
+import type {
+	DerivedResources,
+	PluginRegistry,
+	ResourceCollection,
+	ResourceSetValidationContext
+} from "@gabroberge/kiln-core";
 
 import { RELATIONAL_CONVENTIONS, RELATIONAL_SCHEMA } from "./relational-plugin.ts";
 import type { RelationalTable } from "./relational-table.ts";

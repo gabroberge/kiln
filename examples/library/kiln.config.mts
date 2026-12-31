@@ -1,7 +1,7 @@
-import type { KilnConfig } from "@kiln/core";
-import { defineKilnConfig } from "@kiln/core";
-import { standardConstraints } from "@kiln/core/constraints";
-import { arktypePlugin } from "@kiln/plugin-arktype";
+import type { KilnConfig } from "@gabroberge/kiln-core";
+import { defineKilnConfig } from "@gabroberge/kiln-core";
+import { standardConstraints } from "@gabroberge/kiln-core/constraints";
+import { arktypePlugin } from "@gabroberge/kiln-plugin-arktype";
 
 import { cataloguePlugin } from "./src/plugins/catalogue.ts";
 import { docsPlugin } from "./src/plugins/docs.ts";

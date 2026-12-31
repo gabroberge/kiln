@@ -1,10 +1,10 @@
-import type { KilnConfig } from "@kiln/core";
-import { defineKilnConfig } from "@kiln/core";
-import { standardConstraints } from "@kiln/core/constraints";
-import { arktypePlugin } from "@kiln/plugin-arktype";
-import { drizzlePlugin } from "@kiln/plugin-drizzle";
-import { relationalPlugin } from "@kiln/plugin-relational";
-import { sequelizePlugin } from "@kiln/plugin-sequelize";
+import type { KilnConfig } from "@gabroberge/kiln-core";
+import { defineKilnConfig } from "@gabroberge/kiln-core";
+import { standardConstraints } from "@gabroberge/kiln-core/constraints";
+import { arktypePlugin } from "@gabroberge/kiln-plugin-arktype";
+import { drizzlePlugin } from "@gabroberge/kiln-plugin-drizzle";
+import { relationalPlugin } from "@gabroberge/kiln-plugin-relational";
+import { sequelizePlugin } from "@gabroberge/kiln-plugin-sequelize";
 
 const config: KilnConfig = defineKilnConfig({
 	plugins: [

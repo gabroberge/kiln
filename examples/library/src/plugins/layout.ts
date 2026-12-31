@@ -1,5 +1,5 @@
-import type { Concern, Plugin } from "@kiln/core";
-import { defineConcern } from "@kiln/core";
+import type { Concern, Plugin } from "@gabroberge/kiln-core";
+import { defineConcern } from "@gabroberge/kiln-core";
 
 /** Where generated files go and how they are named. Every other plugin of the example reads it. */
 export interface Layout {

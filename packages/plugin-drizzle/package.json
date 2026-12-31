@@ -1,7 +1,6 @@
 {
-	"name": "@kiln/plugin-drizzle",
+	"name": "@gabroberge/kiln-plugin-drizzle",
 	"version": "0.0.0",
-	"private": true,
 	"description": "Kiln plugin that generates Drizzle tables and relations for PostgreSQL, MySQL and SQLite",
 	"keywords": [
 		"code-generation",
@@ -19,10 +18,10 @@
 	},
 	"type": "module",
 	"main": "./dist/index.mjs",
-	"types": "./src/index.ts",
+	"types": "./dist/index.d.mts",
 	"exports": {
 		".": {
-			"types": "./src/index.ts",
+			"types": "./dist/index.d.mts",
 			"import": "./dist/index.mjs",
 			"default": "./dist/index.mjs"
 		}
@@ -35,8 +34,8 @@
 		"typecheck": "tsc -p tsconfig.json --noEmit"
 	},
 	"dependencies": {
-		"@kiln/core": "workspace:*",
-		"@kiln/plugin-relational": "workspace:*",
+		"@gabroberge/kiln-core": "workspace:*",
+		"@gabroberge/kiln-plugin-relational": "workspace:*",
 		"arktype": "^3.0.11"
 	}
 }

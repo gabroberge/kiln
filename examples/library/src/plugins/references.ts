@@ -1,5 +1,5 @@
-import type { Derivation, Plugin, ResourceSchemaHandle, ValidatedResource } from "@kiln/core";
-import { defineDerivation, defineResourceSchema } from "@kiln/core";
+import type { Derivation, Plugin, ResourceSchemaHandle, ValidatedResource } from "@gabroberge/kiln-core";
+import { defineDerivation, defineResourceSchema } from "@gabroberge/kiln-core";
 import type { Type } from "arktype";
 import { type } from "arktype";
 

@@ -27,10 +27,10 @@ It requires Node.js 26 or later and Bun.
 A Kiln project has a `kiln.config.mts` at its root, which lists the plugins and says where the resource files are. This is the one of the [library example](./examples/library):
 
 ```ts
-import type { KilnConfig } from "@kiln/core";
-import { defineKilnConfig } from "@kiln/core";
-import { standardConstraints } from "@kiln/core/constraints";
-import { arktypePlugin } from "@kiln/plugin-arktype";
+import type { KilnConfig } from "@gabroberge/kiln-core";
+import { defineKilnConfig } from "@gabroberge/kiln-core";
+import { standardConstraints } from "@gabroberge/kiln-core/constraints";
+import { arktypePlugin } from "@gabroberge/kiln-plugin-arktype";
 
 import { cataloguePlugin } from "./src/plugins/catalogue.ts";
 import { docsPlugin } from "./src/plugins/docs.ts";
@@ -96,14 +96,14 @@ kiln check      # verify the working tree against kiln.lock, for CI
 
 ## Packages
 
-| Package                                                   | Contents                                                              |
-| --------------------------------------------------------- | --------------------------------------------------------------------- |
-| [`@kiln/core`](./packages/core)                           | The engine and the plugin API                                         |
-| [`@kiln/cli`](./packages/cli)                             | The `kiln` command                                                    |
-| [`@kiln/plugin-arktype`](./packages/plugin-arktype)       | Plugin: ArkType schemas for creating and updating a resource          |
-| [`@kiln/plugin-relational`](./packages/plugin-relational) | Plugin: resources described as tables, for the persistence plugins    |
-| [`@kiln/plugin-sequelize`](./packages/plugin-sequelize)   | Plugin: Sequelize models, written with sequelize-typescript           |
-| [`@kiln/plugin-drizzle`](./packages/plugin-drizzle)       | Plugin: Drizzle tables and relations for PostgreSQL, MySQL and SQLite |
+| Package                                                              | Contents                                                              |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`@gabroberge/kiln-core`](./packages/core)                           | The engine and the plugin API                                         |
+| [`@gabroberge/kiln-cli`](./packages/cli)                             | The `kiln` command                                                    |
+| [`@gabroberge/kiln-plugin-arktype`](./packages/plugin-arktype)       | Plugin: ArkType schemas for creating and updating a resource          |
+| [`@gabroberge/kiln-plugin-relational`](./packages/plugin-relational) | Plugin: resources described as tables, for the persistence plugins    |
+| [`@gabroberge/kiln-plugin-sequelize`](./packages/plugin-sequelize)   | Plugin: Sequelize models, written with sequelize-typescript           |
+| [`@gabroberge/kiln-plugin-drizzle`](./packages/plugin-drizzle)       | Plugin: Drizzle tables and relations for PostgreSQL, MySQL and SQLite |
 
 ## Development
 

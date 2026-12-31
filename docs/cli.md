@@ -1,4 +1,4 @@
-# Pourquoi cette structure CLI (`@kiln/cli`)
+# Pourquoi cette structure CLI (`@gabroberge/kiln-cli`)
 
 Ce document explique les choix d’architecture du package CLI — pas l’inventaire des commandes ni une feuille de route.
 

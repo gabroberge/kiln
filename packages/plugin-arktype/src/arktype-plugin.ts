@@ -8,15 +8,15 @@ import type {
 	ResourceEmitContext,
 	ResourceSchemaHandle,
 	ResourceValidationContext
-} from "@kiln/core";
+} from "@gabroberge/kiln-core";
 import {
 	defineInterpretation,
 	defineResourceSchema,
 	GENERATED_CODE_MARKER,
 	resourceUnit,
 	templateFile
-} from "@kiln/core";
-import { MAX, MAX_LENGTH, MIN, MIN_LENGTH, NOT_BLANK } from "@kiln/core/constraints";
+} from "@gabroberge/kiln-core";
+import { MAX, MAX_LENGTH, MIN, MIN_LENGTH, NOT_BLANK } from "@gabroberge/kiln-core/constraints";
 import type { Type } from "arktype";
 import { type } from "arktype";
 import path from "node:path";

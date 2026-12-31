@@ -8,9 +8,9 @@ import type {
 	ResourceSetValidationContext,
 	ResourceValidationContext,
 	ValidatedResource
-} from "@kiln/core";
-import { constraintArgumentOf, defineConcern, defineResourceSchema } from "@kiln/core";
-import { MAX_LENGTH } from "@kiln/core/constraints";
+} from "@gabroberge/kiln-core";
+import { constraintArgumentOf, defineConcern, defineResourceSchema } from "@gabroberge/kiln-core";
+import { MAX_LENGTH } from "@gabroberge/kiln-core/constraints";
 import type { Type } from "arktype";
 import { type } from "arktype";
 

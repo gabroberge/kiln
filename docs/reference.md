@@ -10,7 +10,7 @@
 | `schemas` | Directory of the resource files, relative to the project root |
 | `srcRoot` | Source root handed to plugins, relative to the project root   |
 
-No other key is accepted. `defineKilnConfig` from `@kiln/core` checks the value where it is written.
+No other key is accepted. `defineKilnConfig` from `@gabroberge/kiln-core` checks the value where it is written.
 
 ## Resource files
 

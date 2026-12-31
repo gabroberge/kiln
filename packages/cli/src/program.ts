@@ -1,4 +1,4 @@
-import { normalizeErrorMessage } from "@kiln/core/engine";
+import { normalizeErrorMessage } from "@gabroberge/kiln-core/engine";
 import { Command, CommanderError } from "commander";
 
 import packageJson from "../package.json" with { type: "json" };

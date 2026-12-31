@@ -1,12 +1,12 @@
-# @kiln/plugin-drizzle
+# @gabroberge/kiln-plugin-drizzle
 
-A Kiln plugin that generates [Drizzle](https://orm.drizzle.team) tables and their relations, for PostgreSQL, MySQL or SQLite. It targets Drizzle 1.0 and its `defineRelations`, and generates from the tables [`@kiln/plugin-relational`](../plugin-relational) describes, which must be in the same configuration.
+A Kiln plugin that generates [Drizzle](https://orm.drizzle.team) tables and their relations, for PostgreSQL, MySQL or SQLite. It targets Drizzle 1.0 and its `defineRelations`, and generates from the tables [`@gabroberge/kiln-plugin-relational`](../plugin-relational) describes, which must be in the same configuration.
 
 ```ts
-import { defineKilnConfig } from "@kiln/core";
-import { standardConstraints } from "@kiln/core/constraints";
-import { drizzlePlugin } from "@kiln/plugin-drizzle";
-import { relationalPlugin } from "@kiln/plugin-relational";
+import { defineKilnConfig } from "@gabroberge/kiln-core";
+import { standardConstraints } from "@gabroberge/kiln-core/constraints";
+import { drizzlePlugin } from "@gabroberge/kiln-plugin-drizzle";
+import { relationalPlugin } from "@gabroberge/kiln-plugin-relational";
 
 export default defineKilnConfig({
 	plugins: [standardConstraints(), relationalPlugin(), drizzlePlugin({ dialect: "postgresql" })],

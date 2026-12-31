@@ -1,8 +1,8 @@
-import { standardConstraints } from "@kiln/core/constraints";
-import type { ResourceDocument } from "@kiln/core/engine";
-import { generate } from "@kiln/core/engine";
-import type { RelationalPluginOptions } from "@kiln/plugin-relational";
-import { relationalPlugin } from "@kiln/plugin-relational";
+import { standardConstraints } from "@gabroberge/kiln-core/constraints";
+import type { ResourceDocument } from "@gabroberge/kiln-core/engine";
+import { generate } from "@gabroberge/kiln-core/engine";
+import type { RelationalPluginOptions } from "@gabroberge/kiln-plugin-relational";
+import { relationalPlugin } from "@gabroberge/kiln-plugin-relational";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

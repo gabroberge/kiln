@@ -18,7 +18,7 @@
 			"outputs": ["dist/**"]
 		},
 		"lint": {
-			"dependsOn": ["^lint"]
+			"dependsOn": ["^build", "^lint"]
 		},
 		"start:dev": {
 			"cache": false,
@@ -30,7 +30,7 @@
 			"passThroughEnv": ["VITEST_MAX_WORKERS"]
 		},
 		"typecheck": {
-			"dependsOn": ["^typecheck"]
+			"dependsOn": ["^build", "^typecheck"]
 		},
 		"test:coverage": {
 			"dependsOn": ["^build"],

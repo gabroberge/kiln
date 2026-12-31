@@ -1,4 +1,4 @@
-import type { AuthoringInput } from "@kiln/core/engine";
+import type { AuthoringInput } from "@gabroberge/kiln-core/engine";
 import {
 	createGenerator,
 	createResource,
@@ -7,7 +7,7 @@ import {
 	inspectResource,
 	loadProject,
 	validateResources
-} from "@kiln/core/engine";
+} from "@gabroberge/kiln-core/engine";
 
 import type { CliCommandOptions, CliCommandResult } from "../../shared/index.ts";
 import { formatAuthoringContract, formatResourceInspection } from "./format.ts";

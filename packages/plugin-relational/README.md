@@ -1,10 +1,10 @@
-# @kiln/plugin-relational
+# @gabroberge/kiln-plugin-relational
 
-A Kiln plugin that describes each resource as a relational table. It generates nothing: the persistence plugins, such as `@kiln/plugin-sequelize` and `@kiln/plugin-drizzle`, generate from its description, so that a resource is written the same way whichever one is used.
+A Kiln plugin that describes each resource as a relational table. It generates nothing: the persistence plugins, such as `@gabroberge/kiln-plugin-sequelize` and `@gabroberge/kiln-plugin-drizzle`, generate from its description, so that a resource is written the same way whichever one is used.
 
 ```ts
-import { defineKilnConfig } from "@kiln/core";
-import { relationalPlugin } from "@kiln/plugin-relational";
+import { defineKilnConfig } from "@gabroberge/kiln-core";
+import { relationalPlugin } from "@gabroberge/kiln-plugin-relational";
 
 export default defineKilnConfig({
 	plugins: [relationalPlugin()],

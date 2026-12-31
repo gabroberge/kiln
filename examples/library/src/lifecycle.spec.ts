@@ -11,7 +11,7 @@ interface CliRun {
 }
 
 const EXAMPLE_ROOT = path.resolve(import.meta.dirname, "..");
-const CLI_PACKAGE = path.dirname(createRequire(import.meta.url).resolve("@kiln/cli/package.json"));
+const CLI_PACKAGE = path.dirname(createRequire(import.meta.url).resolve("@gabroberge/kiln-cli/package.json"));
 const CLI = path.join(CLI_PACKAGE, "dist/cli.mjs");
 const COPIED = ["kiln.config.mts", "resources", "src/plugins"];
 

@@ -7,8 +7,8 @@ import type {
 	ResourceSchemaHandle,
 	ResourceSetValidationContext,
 	ValidatedResources
-} from "@kiln/core";
-import { defineResourceSchema, resourceUnit, templateFile } from "@kiln/core";
+} from "@gabroberge/kiln-core";
+import { defineResourceSchema, resourceUnit, templateFile } from "@gabroberge/kiln-core";
 import type { Type } from "arktype";
 import { type } from "arktype";
 import path from "node:path";

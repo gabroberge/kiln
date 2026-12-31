@@ -1,6 +1,6 @@
-import type { Constraint, Plugin } from "@kiln/core";
-import { defineConstraint } from "@kiln/core";
-import { ARKTYPE_EXPRESSION } from "@kiln/plugin-arktype";
+import type { Constraint, Plugin } from "@gabroberge/kiln-core";
+import { defineConstraint } from "@gabroberge/kiln-core";
+import { ARKTYPE_EXPRESSION } from "@gabroberge/kiln-plugin-arktype";
 
 import { DOCS_WORDING } from "./docs.ts";
 

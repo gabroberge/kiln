@@ -1,5 +1,5 @@
 {
-	"name": "@kiln/example-shop",
+	"name": "@gabroberge/kiln-example-shop",
 	"version": "0.0.0",
 	"private": true,
 	"description": "A fictional shop catalogue generated with the Kiln plugins",
@@ -12,12 +12,12 @@
 		"typecheck": "tsc -p tsconfig.json --noEmit"
 	},
 	"dependencies": {
-		"@kiln/cli": "workspace:*",
-		"@kiln/core": "workspace:*",
-		"@kiln/plugin-arktype": "workspace:*",
-		"@kiln/plugin-drizzle": "workspace:*",
-		"@kiln/plugin-relational": "workspace:*",
-		"@kiln/plugin-sequelize": "workspace:*",
+		"@gabroberge/kiln-cli": "workspace:*",
+		"@gabroberge/kiln-core": "workspace:*",
+		"@gabroberge/kiln-plugin-arktype": "workspace:*",
+		"@gabroberge/kiln-plugin-drizzle": "workspace:*",
+		"@gabroberge/kiln-plugin-relational": "workspace:*",
+		"@gabroberge/kiln-plugin-sequelize": "workspace:*",
 		"arktype": "^3.0.11",
 		"drizzle-orm": "^1.0.0-rc.6",
 		"pg": "^8.23.1",

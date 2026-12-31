@@ -1,5 +1,5 @@
-import type { FieldType } from "@kiln/core";
-import type { IdentifierKind } from "@kiln/plugin-relational";
+import type { FieldType } from "@gabroberge/kiln-core";
+import type { IdentifierKind } from "@gabroberge/kiln-plugin-relational";
 
 /** A call to a column builder, such as `varchar("sku", { length: 32 })`, and the function it calls. */
 export interface BuilderCall {

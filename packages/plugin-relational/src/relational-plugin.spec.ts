@@ -1,8 +1,8 @@
-import type { Plugin } from "@kiln/core";
-import { GENERATED_CODE_MARKER, generationUnit } from "@kiln/core";
-import { standardConstraints } from "@kiln/core/constraints";
-import type { ResourceDocument } from "@kiln/core/engine";
-import { generate } from "@kiln/core/engine";
+import type { Plugin } from "@gabroberge/kiln-core";
+import { GENERATED_CODE_MARKER, generationUnit } from "@gabroberge/kiln-core";
+import { standardConstraints } from "@gabroberge/kiln-core/constraints";
+import type { ResourceDocument } from "@gabroberge/kiln-core/engine";
+import { generate } from "@gabroberge/kiln-core/engine";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

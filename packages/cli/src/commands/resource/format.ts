@@ -1,5 +1,5 @@
-import type { ConstraintDescription, JsonObject, JsonValue } from "@kiln/core";
-import type { AuthoringContract, ResourceInspection } from "@kiln/core/engine";
+import type { ConstraintDescription, JsonObject, JsonValue } from "@gabroberge/kiln-core";
+import type { AuthoringContract, ResourceInspection } from "@gabroberge/kiln-core/engine";
 
 /** One line per key a schema declares, then the constraints and rules that go beyond the schemas. */
 export function formatAuthoringContract(contract: AuthoringContract): string {

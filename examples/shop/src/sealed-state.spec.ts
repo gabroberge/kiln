@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const EXAMPLE_ROOT = path.resolve(import.meta.dirname, "..");
-const CLI_PACKAGE = path.dirname(createRequire(import.meta.url).resolve("@kiln/cli/package.json"));
+const CLI_PACKAGE = path.dirname(createRequire(import.meta.url).resolve("@gabroberge/kiln-cli/package.json"));
 
 describe("shop example", () => {
 	it("matches its sealed state", () => {

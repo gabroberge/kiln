@@ -1,5 +1,5 @@
-import type { RelationalColumn, RelationalTable } from "@kiln/plugin-relational";
-import { inverseReferencesOf } from "@kiln/plugin-relational";
+import type { RelationalColumn, RelationalTable } from "@gabroberge/kiln-plugin-relational";
+import { inverseReferencesOf } from "@gabroberge/kiln-plugin-relational";
 
 import type { BuilderCall, ColumnShape, Dialect } from "./dialects.ts";
 import { call, chain } from "./dialects.ts";

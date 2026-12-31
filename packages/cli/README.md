@@ -1,4 +1,4 @@
-# @kiln/cli
+# @gabroberge/kiln-cli
 
 The `kiln` command.
 

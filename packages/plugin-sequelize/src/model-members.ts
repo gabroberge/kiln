@@ -1,5 +1,5 @@
-import type { RelationalColumn, RelationalTable } from "@kiln/plugin-relational";
-import { inverseReferencesOf } from "@kiln/plugin-relational";
+import type { RelationalColumn, RelationalTable } from "@gabroberge/kiln-plugin-relational";
+import { inverseReferencesOf } from "@gabroberge/kiln-plugin-relational";
 
 /** A property of a model class: its decorators, without `@`, and its declaration, without `declare`. */
 export interface ModelMember {
