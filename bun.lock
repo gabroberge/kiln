@@ -47,6 +47,7 @@
         "@kiln/cli": "workspace:*",
         "@kiln/core": "workspace:*",
         "@kiln/plugin-arktype": "workspace:*",
+        "@kiln/plugin-relational": "workspace:*",
         "arktype": "^3.0.11",
       },
     },
@@ -72,6 +73,14 @@
     },
     "packages/plugin-arktype": {
       "name": "@kiln/plugin-arktype",
+      "version": "0.0.0",
+      "dependencies": {
+        "@kiln/core": "workspace:*",
+        "arktype": "^3.0.11",
+      },
+    },
+    "packages/plugin-relational": {
+      "name": "@kiln/plugin-relational",
       "version": "0.0.0",
       "dependencies": {
         "@kiln/core": "workspace:*",
@@ -235,6 +244,8 @@
     "@kiln/example-shop": ["@kiln/example-shop@workspace:examples/shop"],
 
     "@kiln/plugin-arktype": ["@kiln/plugin-arktype@workspace:packages/plugin-arktype"],
+
+    "@kiln/plugin-relational": ["@kiln/plugin-relational@workspace:packages/plugin-relational"],
 
     "@manypkg/find-root": ["@manypkg/find-root@3.1.0", "", { "dependencies": { "@manypkg/tools": "^2.1.0" } }, "sha512-BcSqCyKhBVZ5YkSzOiheMCV41kqAFptW6xGqYSTjkVTl9XQpr+pqHhwgGCOHQtjDCv7Is6EFyA14Sm5GVbVABA=="],
 

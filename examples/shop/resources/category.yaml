@@ -1,4 +1,5 @@
 entity: Category
+table: categories
 identity:
     id: true
 fields:

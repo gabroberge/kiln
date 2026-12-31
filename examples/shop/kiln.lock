@@ -9,7 +9,7 @@
 			"path": "src/generated/schemas/product.schema.ts"
 		}
 	],
-	"generationFingerprint": "a3a344a3b27b23e55fbe4f9eb52d1bfacbd77e69fa9f9cd19440ef0afe711920",
+	"generationFingerprint": "9e9872f476868158fe55b6944098e4bbaede00891e8f1f5395ea5fb53cfc6048",
 	"ownedRoots": [
 		"src/generated/schemas"
 	],

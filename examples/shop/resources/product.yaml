@@ -1,4 +1,6 @@
 entity: Product
+table: products
+timestamps: true
 identity:
     id: true
 enums:
@@ -18,6 +20,7 @@ fields:
     sku:
         type: string
         required: true
+        unique: true
         maxLength: 32
         validate:
             - minLength: 3
@@ -41,6 +44,9 @@ fields:
     categoryId:
         type: integer
         required: true
+        references:
+            resource: Category
+            inverse: products
     version:
         type: integer
         default: 1
