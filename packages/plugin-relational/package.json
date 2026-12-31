@@ -1,7 +1,6 @@
 {
 	"name": "@kiln/plugin-relational",
 	"version": "0.0.0",
-	"private": true,
 	"description": "Kiln plugin that describes resources as relational tables for the persistence plugins",
 	"keywords": [
 		"code-generation",

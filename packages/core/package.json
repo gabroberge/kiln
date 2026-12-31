@@ -1,7 +1,6 @@
 {
 	"name": "@kiln/core",
 	"version": "0.0.0",
-	"private": true,
 	"description": "Resource-driven code generation engine and plugin API",
 	"keywords": [
 		"code-generation",

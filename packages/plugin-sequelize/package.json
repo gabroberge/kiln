@@ -1,7 +1,6 @@
 {
 	"name": "@kiln/plugin-sequelize",
 	"version": "0.0.0",
-	"private": true,
 	"description": "Kiln plugin that generates Sequelize models with sequelize-typescript",
 	"keywords": [
 		"code-generation",
