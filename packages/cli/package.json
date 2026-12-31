@@ -1,6 +1,6 @@
 {
 	"name": "@gabroberge/kiln-cli",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "Command-line interface of Kiln, a resource-driven code generation tool",
 	"keywords": [
 		"cli",

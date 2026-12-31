@@ -1,6 +1,6 @@
 {
 	"name": "@gabroberge/kiln-plugin-arktype",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "Kiln plugin that generates ArkType schemas for creating and updating a resource",
 	"keywords": [
 		"arktype",

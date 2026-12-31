@@ -1,6 +1,6 @@
 {
 	"name": "@gabroberge/kiln-plugin-drizzle",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "Kiln plugin that generates Drizzle tables and relations for PostgreSQL, MySQL and SQLite",
 	"keywords": [
 		"code-generation",
