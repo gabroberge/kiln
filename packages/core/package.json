@@ -18,20 +18,20 @@
 	},
 	"type": "module",
 	"main": "./dist/index.mjs",
-	"types": "./src/index.ts",
+	"types": "./dist/index.d.mts",
 	"exports": {
 		".": {
-			"types": "./src/index.ts",
+			"types": "./dist/index.d.mts",
 			"import": "./dist/index.mjs",
 			"default": "./dist/index.mjs"
 		},
 		"./constraints": {
-			"types": "./src/constraints.ts",
+			"types": "./dist/constraints.d.mts",
 			"import": "./dist/constraints.mjs",
 			"default": "./dist/constraints.mjs"
 		},
 		"./engine": {
-			"types": "./src/engine.ts",
+			"types": "./dist/engine.d.mts",
 			"import": "./dist/engine.mjs",
 			"default": "./dist/engine.mjs"
 		}
