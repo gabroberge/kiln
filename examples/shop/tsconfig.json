@@ -1,6 +1,7 @@
 {
 	"extends": "../../tsconfig.json",
 	"compilerOptions": {
+		"experimentalDecorators": true,
 		"incremental": false,
 		"noEmit": true
 	},

@@ -4,7 +4,8 @@
 	"supportEntry": ["sheriff.config.ts"],
 	"entry": ["examples/*/kiln.config.mts"],
 	"ignorePatterns": ["examples/*/src/generated/**", "packages/*/fixtures/**"],
-	"ignoreDependencies": [],
+	// Sequelize loads the driver of its dialect by name.
+	"ignoreDependencies": ["pg"],
 	"duplication": {
 		"tests": {
 			"patterns": ["packages/testing/**", "packages/*/src/**/testing/**"]

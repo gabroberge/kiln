@@ -16,3 +16,4 @@ fields:
             - min: 0
 generate:
     arktype: true
+    sequelize: true

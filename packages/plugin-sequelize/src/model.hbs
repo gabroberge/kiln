@@ -1,0 +1,22 @@
+// {{marker}}
+import type { {{typeImports}} } from "sequelize";
+import { {{decoratorImports}} } from "sequelize-typescript";
+{{#if modelImports.length}}
+
+{{#each modelImports}}
+import { {{entity}} } from "{{specifier}}";
+{{/each}}
+{{/if}}
+
+@Table({ tableName: {{tableName}}, timestamps: {{timestamps}} })
+export class {{entity}} extends Model<InferAttributes<{{entity}}>, InferCreationAttributes<{{entity}}>> {
+{{#each members}}
+{{#each decorators}}
+	@{{this}}
+{{/each}}
+	declare {{declaration}};
+{{#unless @last}}
+
+{{/unless}}
+{{/each}}
+}

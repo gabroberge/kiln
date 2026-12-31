@@ -1,6 +1,18 @@
 {
 	"artifacts": [
 		{
+			"checksum": "c9032aa9c626202fcdb4337d3a7f3b7967a52d35429a1b5985f204f8250c6299",
+			"path": "src/generated/models/category.model.ts"
+		},
+		{
+			"checksum": "694fa7cf2098f22d4d5f29f67aafb4eee55e13ab4f8ac845e4aa4e75a56edfa8",
+			"path": "src/generated/models/index.ts"
+		},
+		{
+			"checksum": "da450c2a1e9c91b62d1cf4eb17617b625ce6dc401fcaace281053e65d36b7ae3",
+			"path": "src/generated/models/product.model.ts"
+		},
+		{
 			"checksum": "1646c8187eddfa5878c7a495a7f46d49e2fd7ec89f36bb99ba5c02fd39a166d8",
 			"path": "src/generated/schemas/category.schema.ts"
 		},
@@ -9,8 +21,9 @@
 			"path": "src/generated/schemas/product.schema.ts"
 		}
 	],
-	"generationFingerprint": "9e9872f476868158fe55b6944098e4bbaede00891e8f1f5395ea5fb53cfc6048",
+	"generationFingerprint": "a769196b012a2e23b201e1f9a75065864e18197a0a5380d68f6dff214f4ab751",
 	"ownedRoots": [
+		"src/generated/models",
 		"src/generated/schemas"
 	],
 	"version": 1
