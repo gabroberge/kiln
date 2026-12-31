@@ -1,0 +1,17 @@
+{
+	"artifacts": [
+		{
+			"checksum": "1646c8187eddfa5878c7a495a7f46d49e2fd7ec89f36bb99ba5c02fd39a166d8",
+			"path": "src/generated/schemas/category.schema.ts"
+		},
+		{
+			"checksum": "94efff07cc1794d6228e14d90efbf7bdeae97959a8d05d89b547564951163ef1",
+			"path": "src/generated/schemas/product.schema.ts"
+		}
+	],
+	"generationFingerprint": "a3a344a3b27b23e55fbe4f9eb52d1bfacbd77e69fa9f9cd19440ef0afe711920",
+	"ownedRoots": [
+		"src/generated/schemas"
+	],
+	"version": 1
+}

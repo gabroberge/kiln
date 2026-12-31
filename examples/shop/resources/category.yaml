@@ -1,0 +1,17 @@
+entity: Category
+identity:
+    id: true
+fields:
+    name:
+        type: string
+        required: true
+        maxLength: 60
+        validate:
+            - notBlank
+    position:
+        type: integer
+        default: 0
+        validate:
+            - min: 0
+generate:
+    arktype: true
