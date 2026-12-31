@@ -56,4 +56,5 @@ arktype:
             - version
 generate:
     arktype: true
+    drizzle: true
     sequelize: true

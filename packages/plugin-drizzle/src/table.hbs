@@ -1,0 +1,21 @@
+// {{marker}}
+{{#if typeImports}}
+import type { {{typeImports}} } from "{{module}}";
+{{/if}}
+import { {{builderImports}} } from "{{module}}";
+{{#if tableImports.length}}
+
+{{#each tableImports}}
+import { {{name}} } from "{{specifier}}";
+{{/each}}
+{{/if}}
+{{#each enums}}
+
+export const {{name}} = pgEnum({{databaseName}}, [{{values}}]);
+{{/each}}
+
+export const {{table}} = {{tableBuilder}}({{tableName}}, {
+{{#each columns}}
+	{{property}}: {{builder}}{{#unless @last}},{{/unless}}
+{{/each}}
+});

@@ -1,0 +1,18 @@
+// {{marker}}
+import { defineRelations } from "drizzle-orm";
+
+import * as schema from "{{schemaModule}}";
+
+{{#if tables.length}}
+export const relations = defineRelations(schema, (r) => ({
+{{#each tables}}
+	{{name}}: {
+{{#each relations}}
+		{{property}}: r.{{kind}}.{{target}}({ from: r.{{from}}, to: r.{{to}} }){{#unless @last}},{{/unless}}
+{{/each}}
+	}{{#unless @last}},{{/unless}}
+{{/each}}
+}));
+{{else}}
+export const relations = defineRelations(schema);
+{{/if}}
