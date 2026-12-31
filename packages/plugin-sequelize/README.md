@@ -4,11 +4,12 @@ A Kiln plugin that generates [Sequelize](https://sequelize.org) models, written 
 
 ```ts
 import { defineKilnConfig } from "@kiln/core";
+import { standardConstraints } from "@kiln/core/constraints";
 import { relationalPlugin } from "@kiln/plugin-relational";
 import { sequelizePlugin } from "@kiln/plugin-sequelize";
 
 export default defineKilnConfig({
-	plugins: [relationalPlugin(), sequelizePlugin()],
+	plugins: [standardConstraints(), relationalPlugin(), sequelizePlugin()],
 	schemas: "resources",
 	srcRoot: "src"
 });
@@ -26,7 +27,8 @@ fields:
         type: string
         required: true
         unique: true
-        maxLength: 32
+        validate:
+            - maxLength: 32
     categoryId:
         type: integer
         required: true

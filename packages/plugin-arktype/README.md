@@ -4,10 +4,11 @@ A Kiln plugin that generates two [ArkType](https://arktype.io) schemas per resou
 
 ```ts
 import { defineKilnConfig } from "@kiln/core";
+import { standardConstraints } from "@kiln/core/constraints";
 import { arktypePlugin } from "@kiln/plugin-arktype";
 
 export default defineKilnConfig({
-	plugins: [arktypePlugin()],
+	plugins: [standardConstraints(), arktypePlugin()],
 	schemas: "resources",
 	srcRoot: "src"
 });
@@ -23,9 +24,9 @@ fields:
     name:
         type: string
         required: true
-        maxLength: 120
         validate:
             - notBlank
+            - maxLength: 120
     stock:
         type: integer
         validate:
@@ -82,22 +83,26 @@ The update schema is the create schema with every property optional. The fields 
 
 ## Field constraints
 
-The plugin registers the constraints a field can name in `validate`:
+The plugin defines no constraint. It gives the standard ones, which `standardConstraints()` defines, their ArkType expression:
 
-| Constraint     | Fields              | Meaning                         |
-| -------------- | ------------------- | ------------------------------- |
-| `min: n`       | `integer`, `number` | not below `n`                   |
-| `max: n`       | `integer`, `number` | not above `n`                   |
-| `minLength: n` | `string`            | at least `n` characters         |
-| `notBlank`     | `string`            | something other than whitespace |
+| Constraint     | Expression    |
+| -------------- | ------------- |
+| `min: n`       | `<type> >= n` |
+| `max: n`       | `<type> <= n` |
+| `minLength: n` | `string >= n` |
+| `maxLength: n` | `string <= n` |
+| `notBlank`     | `/\S/`        |
 
-Another plugin adds one by registering `arktypeConstraint(name)`, which contributes the ArkType expression of the constraint:
+A plugin that defines a constraint of its own gives it an expression in `ARKTYPE_EXPRESSION`. The expressions of a field are intersected, and `base` is the expression of the field's type:
 
 ```ts
-import { arktypeConstraint } from "@kiln/plugin-arktype";
+import { ARKTYPE_EXPRESSION } from "@kiln/plugin-arktype";
 
-registry.constraint(arktypeConstraint("email"), () => "string.email");
+registry.constraint(EVEN);
+registry.interpretConstraint(ARKTYPE_EXPRESSION, EVEN, (_argument, { base }) => `${base} % 2`);
 ```
+
+A resource that generates schemas and uses a constraint without an expression is invalid.
 
 ## Options
 

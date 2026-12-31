@@ -1,5 +1,6 @@
 import type { Plugin } from "@kiln/core";
 import { GENERATED_CODE_MARKER, generationUnit } from "@kiln/core";
+import { standardConstraints } from "@kiln/core/constraints";
 import type { ResourceDocument } from "@kiln/core/engine";
 import { generate } from "@kiln/core/engine";
 import fs from "node:fs";
@@ -35,7 +36,7 @@ const PRODUCT = {
 	fields: {
 		categoryId: { references: { inverse: "products", resource: "Category" }, required: true, type: "integer" },
 		discontinuedOn: { nullable: true, type: "datetime" },
-		sku: { maxLength: 32, required: true, type: "string", unique: true },
+		sku: { required: true, type: "string", unique: true, validate: [{ maxLength: 32 }] },
 		status: { default: "draft", enum: "status", type: "enum" }
 	},
 	generate: {},
@@ -86,7 +87,7 @@ describe("relational plugin", () => {
 	function describeTables(raws: readonly RawResource[], options?: RelationalPluginOptions): Probe {
 		generate({
 			documents: raws.map(document),
-			plugins: [relationalPlugin(options), probePlugin()],
+			plugins: [standardConstraints(), relationalPlugin(options), probePlugin()],
 			repoRoot: project,
 			srcRoot: "src"
 		});

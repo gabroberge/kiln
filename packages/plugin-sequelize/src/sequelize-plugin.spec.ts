@@ -1,3 +1,4 @@
+import { standardConstraints } from "@kiln/core/constraints";
 import type { ResourceDocument } from "@kiln/core/engine";
 import { generate } from "@kiln/core/engine";
 import type { RelationalPluginOptions } from "@kiln/plugin-relational";
@@ -22,7 +23,7 @@ interface RawResource {
 
 const CATEGORY = {
 	entity: "Category",
-	fields: { name: { maxLength: 60, required: true, type: "string" } },
+	fields: { name: { required: true, type: "string", validate: [{ maxLength: 60 }] } },
 	generate: { sequelize: true },
 	identity: { id: true }
 };
@@ -128,7 +129,7 @@ describe("sequelize plugin", () => {
 	function generateModels(raws: readonly RawResource[], options: ProjectOptions = {}): void {
 		generate({
 			documents: raws.map(document),
-			plugins: [relationalPlugin(options.relational), sequelizePlugin(options.sequelize)],
+			plugins: [standardConstraints(), relationalPlugin(options.relational), sequelizePlugin(options.sequelize)],
 			repoRoot: project,
 			srcRoot: "src"
 		});
@@ -230,7 +231,7 @@ describe("sequelize plugin", () => {
 		expect(() => {
 			generate({
 				documents: [document(CATEGORY)],
-				plugins: [sequelizePlugin()],
+				plugins: [standardConstraints(), sequelizePlugin()],
 				repoRoot: project,
 				srcRoot: "src"
 			});

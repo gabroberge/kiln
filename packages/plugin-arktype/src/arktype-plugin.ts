@@ -2,21 +2,30 @@ import type {
 	Constraints,
 	FieldSpec,
 	GeneratedFile,
+	Interpretation,
 	Plugin,
 	Resource,
 	ResourceEmitContext,
 	ResourceSchemaHandle,
-	ResourceValidationContext,
-	ValidationRule,
-	ValidatorSpec
+	ResourceValidationContext
 } from "@kiln/core";
-import { constraintNameOf, defineResourceSchema, GENERATED_CODE_MARKER, resourceUnit, templateFile } from "@kiln/core";
+import {
+	defineInterpretation,
+	defineResourceSchema,
+	GENERATED_CODE_MARKER,
+	resourceUnit,
+	templateFile
+} from "@kiln/core";
+import { MAX, MAX_LENGTH, MIN, MIN_LENGTH, NOT_BLANK } from "@kiln/core/constraints";
 import type { Type } from "arktype";
 import { type } from "arktype";
 import path from "node:path";
 
-import type { ConstraintArgument, FieldRule } from "./field-rules.ts";
-import { arktypeConstraint, FIELD_RULES } from "./field-rules.ts";
+/** What the interpreter of a constraint knows about the field when a schema is generated. */
+export interface ArktypeExpressionInput {
+	/** The ArkType expression of the field's type, such as `string` or `number.integer`. */
+	base: string;
+}
 
 export interface ArktypePluginOptions {
 	/** Directory of the generated schemas, relative to the source root. Defaults to `schemas`. */
@@ -89,10 +98,16 @@ const arktypeOverlayType: Type<ArktypeOverlay> = type({
 export const ARKTYPE_SCHEMA: ResourceSchemaHandle<ArktypeOverlay> = defineResourceSchema("arktype", arktypeOverlayType);
 
 /**
+ * The ArkType expression of a field constraint, such as `number >= 1`. The expressions of a field
+ * are intersected, so one that narrows the type of the field includes `base`.
+ */
+export const ARKTYPE_EXPRESSION: Interpretation<ArktypeExpressionInput, string> =
+	defineInterpretation("arktype.expression");
+
+/**
  * Generates, for each resource that asks for it with `generate.arktype`, the schema of what creates
  * it and the schema of what updates it. An update is a partial creation, except for the fields listed
- * in `arktype.update.required`. It also gives the field constraints `min`, `max`, `minLength` and
- * `notBlank` their meaning.
+ * in `arktype.update.required`. It gives the standard constraints their expression, and defines none.
  */
 export function arktypePlugin(options: ArktypePluginOptions = {}): Plugin {
 	const directory = options.directory ?? "schemas";
@@ -104,24 +119,21 @@ export function arktypePlugin(options: ArktypePluginOptions = {}): Plugin {
 			registry.schema(ARKTYPE_SCHEMA);
 			registry.validate(reportInvalidSettings);
 
-			for (const rule of FIELD_RULES) {
-				registry.constraint(arktypeConstraint(rule.name), rule.expression);
-				registry.validationRule(validationRuleOf(rule));
-			}
+			registry.interpretConstraint(ARKTYPE_EXPRESSION, MAX, (maximum, { base }) => `${base} <= ${maximum}`);
+			registry.interpretConstraint(ARKTYPE_EXPRESSION, MAX_LENGTH, (length, { base }) => `${base} <= ${length}`);
+			registry.interpretConstraint(ARKTYPE_EXPRESSION, MIN, (minimum, { base }) => `${base} >= ${minimum}`);
+			registry.interpretConstraint(ARKTYPE_EXPRESSION, MIN_LENGTH, (length, { base }) => `${base} >= ${length}`);
+			registry.interpretConstraint(ARKTYPE_EXPRESSION, NOT_BLANK, () => String.raw`/\S/`);
+			registry.requireInterpretation(
+				ARKTYPE_EXPRESSION,
+				(_resource, validated) => validated.require(ARKTYPE_SCHEMA).generate.arktype === true
+			);
 
 			registry.template(SCHEMA_TEMPLATE, templateFile(import.meta.url, "./schema.hbs"));
 			registry.unit(resourceUnit("arktype.schema", (context) => emitSchema(directory, context)));
 			registry.ownedRoot(({ srcRoot }) => [path.posix.join(srcRoot, directory)]);
 		}
 	};
-}
-
-function argumentOf(validator: ValidatorSpec): ConstraintArgument {
-	if (typeof validator === "string") {
-		return undefined;
-	}
-
-	return Object.values(validator)[0];
 }
 
 function baseTypeOf(resource: Resource, field: FieldSpec): string {
@@ -142,15 +154,8 @@ function definitionOf(resource: Resource, field: FieldSpec, constraints: Constra
 	const base = baseTypeOf(resource, field);
 
 	const expressions = (field.validate ?? []).map((validator) =>
-		constraints.contribute(arktypeConstraint(constraintNameOf(validator)), {
-			argument: argumentOf(validator),
-			base
-		})
+		constraints.interpret(ARKTYPE_EXPRESSION, validator, { base })
 	);
-
-	if (field.type === "string" && field.maxLength !== undefined) {
-		expressions.push(`${base} <= ${String(field.maxLength)}`);
-	}
 
 	let definition = base;
 
@@ -244,20 +249,6 @@ function reportInvalidSettings({ report, resource, validated }: ResourceValidati
 	const overlay = validated.require(ARKTYPE_SCHEMA);
 
 	for (const [name, field] of Object.entries(resource.fields)) {
-		for (const validator of field.validate ?? []) {
-			const rule = FIELD_RULES.find((candidate) => candidate.name === constraintNameOf(validator));
-
-			if (rule === undefined) {
-				continue;
-			}
-
-			if (!rule.fieldTypes.includes(field.type)) {
-				report(`constraint "${rule.name}" applies to ${rule.fieldTypes.join(" and ")} fields`, name);
-			} else if (rule.takesNumber && typeof argumentOf(validator) !== "number") {
-				report(`constraint "${rule.name}" takes a number`, name);
-			}
-		}
-
 		if (overlay.generate.arktype === true && field.type === "enum" && field.enum === undefined) {
 			report("an enum field names an entry of the resource's enums", name);
 		}
@@ -268,20 +259,6 @@ function reportInvalidSettings({ report, resource, validated }: ResourceValidati
 			report(`arktype.update.required names "${name}", which is not a field`);
 		}
 	}
-}
-
-function validationRuleOf(rule: FieldRule): ValidationRule {
-	if (rule.takesNumber) {
-		return {
-			arguments: { required: true, shape: "number" },
-			description: rule.description,
-			fieldTypes: rule.fieldTypes,
-			name: rule.name,
-			owner: ARKTYPE_SCHEMA.id
-		};
-	}
-
-	return { description: rule.description, fieldTypes: rule.fieldTypes, name: rule.name, owner: ARKTYPE_SCHEMA.id };
 }
 
 function valueTypeOf(resource: Resource, field: FieldSpec): string {
