@@ -15,5 +15,6 @@ fields:
         validate:
             - min: 1000
 generate:
+    arktype: true
     docs: true
     types: true

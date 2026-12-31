@@ -37,6 +37,7 @@
       "dependencies": {
         "@kiln/cli": "workspace:*",
         "@kiln/core": "workspace:*",
+        "@kiln/plugin-arktype": "workspace:*",
         "arktype": "^3.0.11",
       },
     },

@@ -30,6 +30,7 @@ A Kiln project has a `kiln.config.mts` at its root, which lists the plugins and 
 import type { KilnConfig } from "@kiln/core";
 import { defineKilnConfig } from "@kiln/core";
 import { standardConstraints } from "@kiln/core/constraints";
+import { arktypePlugin } from "@kiln/plugin-arktype";
 
 import { cataloguePlugin } from "./src/plugins/catalogue.ts";
 import { docsPlugin } from "./src/plugins/docs.ts";
@@ -44,7 +45,8 @@ const config: KilnConfig = defineKilnConfig({
 		layoutPlugin(),
 		referencesPlugin(),
 		typescriptPlugin(),
-		docsPlugin()
+		docsPlugin(),
+		arktypePlugin({ directory: "generated/schemas" })
 	],
 	schemas: "resources",
 	srcRoot: "src"

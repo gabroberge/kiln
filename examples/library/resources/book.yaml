@@ -38,5 +38,6 @@ references:
         to: Author
         required: true
 generate:
+    arktype: true
     docs: true
     types: true
