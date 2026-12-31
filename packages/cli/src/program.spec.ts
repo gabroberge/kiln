@@ -6,6 +6,25 @@ import type { CliRun } from "./testing/cli.ts";
 import { runCli } from "./testing/cli.ts";
 import { AUTHOR, BOOK, createProject, removeProject, writeProjectFiles } from "./testing/project.ts";
 
+/** A configuration whose only plugin defines one field constraint. */
+const CONSTRAINED_CONFIG = `
+const positive = {
+	description: "Greater than zero.",
+	fieldTypes: ["integer", "number"],
+	name: "positive"
+};
+
+const vocabulary = {
+	generationIdentity: { version: 1 },
+	name: "vocabulary",
+	register(registry) {
+		registry.constraint(positive);
+	}
+};
+
+export default { plugins: [vocabulary], schemas: "resources", srcRoot: "src" };
+`;
+
 describe("kiln", () => {
 	let project: string;
 
@@ -211,11 +230,32 @@ describe("kiln", () => {
 
 			expect(result.exitCode).toBe(0);
 			expect(JSON.parse(result.stdout)).toMatchObject({
+				constraints: [],
 				core: { properties: { entity: { type: "string" } } },
 				extensions: [],
-				semanticConstraints: [],
-				validationRules: []
+				semanticConstraints: []
 			});
+		});
+
+		it("describes the field constraints with the definitions that validate resources", async () => {
+			expect.assertions(4);
+
+			writeProjectFiles(project, {
+				"kiln.config.mts": CONSTRAINED_CONFIG,
+				"resources/book.yaml": BOOK.replace("type: string", "type: string\n    validate:\n      - positive")
+			});
+
+			const described = await kiln("resource", "describe");
+			const validated = await kiln("resource", "validate");
+
+			expect(described.exitCode).toBe(0);
+			expect(described.stdout).toContain(
+				"Field constraints\n  positive: Greater than zero.; fields: integer, number"
+			);
+			expect(validated.exitCode).toBe(1);
+			expect(validated.stdout + validated.stderr).toContain(
+				'constraint "positive" applies to integer, number fields, not string'
+			);
 		});
 	});
 

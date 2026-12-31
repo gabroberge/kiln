@@ -14,16 +14,16 @@ fields:
     name:
         type: string
         required: true
-        maxLength: 120
         validate:
             - notBlank
+            - maxLength: 120
     sku:
         type: string
         required: true
         unique: true
-        maxLength: 32
         validate:
             - minLength: 3
+            - maxLength: 32
     price:
         type: number
         required: true

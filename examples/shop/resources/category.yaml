@@ -6,9 +6,9 @@ fields:
     name:
         type: string
         required: true
-        maxLength: 60
         validate:
             - notBlank
+            - maxLength: 60
     position:
         type: integer
         default: 0

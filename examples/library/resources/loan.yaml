@@ -25,5 +25,6 @@ references:
         to: Book
         required: true
 generate:
+    arktype: true
     docs: true
     types: true

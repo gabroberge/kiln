@@ -1,7 +1,7 @@
 import { type } from "arktype";
 import { describe, expect, it } from "vitest";
 
-import { defineConstraint, defineResourceSchema, resourceUnit } from "../plugin/index.ts";
+import { defineConstraint, defineInterpretation, defineResourceSchema, resourceUnit } from "../plugin/index.ts";
 import type { Plugin, PluginRegistry, ValidatedResource } from "../plugin/index.ts";
 import type { Diagnostic, Resource } from "../resource/index.ts";
 import { ResourceValidationError, createResourceCollection } from "../resource/index.ts";
@@ -9,7 +9,12 @@ import { HEADING, NAMING, namingPlugin, NOTES, notesPlugin } from "../testing/pl
 import { testResource } from "../testing/resources.ts";
 import { createGenerator } from "./generator.ts";
 
-const POSITIVE = defineConstraint<undefined, string>("positive");
+const POSITIVE = defineConstraint({
+	description: "Greater than zero.",
+	fieldTypes: ["integer", "number"],
+	name: "positive"
+});
+const WORDING = defineInterpretation<undefined, string>("fixture.wording");
 
 function diagnosticsOf(run: () => unknown): readonly Diagnostic[] {
 	try {
@@ -126,39 +131,45 @@ describe("generator", () => {
 			expect(createGenerator([namingPlugin(), notesPlugin(), again]).schemas).toStrictEqual([NOTES]);
 		});
 
-		it("refuses a validation rule that documents no registered constraint", () => {
+		it("defines no constraint of its own", () => {
 			expect.assertions(1);
 
-			const documented = inline((registry) => {
-				registry.validationRule({ description: "Greater than zero.", name: "positive", owner: "inline" });
-			});
-
-			expect(() => createGenerator([documented])).toThrow(
-				'Validation rule "positive" has no registered constraint'
-			);
+			expect(createGenerator([]).constraints.names()).toStrictEqual([]);
 		});
 
-		it("publishes validation rules whose constraint is registered", () => {
+		it("lets one plugin define a constraint and others interpret it, each for its own output", () => {
+			expect.assertions(2);
+
+			const SIGN = defineInterpretation<undefined, string>("fixture.sign");
+			const vocabulary = inline((registry) => {
+				registry.constraint(POSITIVE);
+			}, "vocabulary");
+			const wording = inline((registry) => {
+				registry.interpretConstraint(WORDING, POSITIVE, () => "greater than zero");
+			}, "wording");
+			const sign = inline((registry) => {
+				registry.interpretConstraint(SIGN, POSITIVE, () => "> 0");
+			}, "sign");
+
+			const { constraints } = createGenerator([wording, vocabulary, sign]);
+
+			expect(constraints.interpret(WORDING, "positive", undefined)).toBe("greater than zero");
+			expect(constraints.interpret(SIGN, "positive", undefined)).toBe("> 0");
+		});
+
+		it("refuses two plugins interpreting a constraint for the same output", () => {
 			expect.assertions(1);
 
-			const documented = inline((registry) => {
-				registry.constraint(POSITIVE, () => "> 0");
-				registry.validationRule({
-					description: "Greater than zero.",
-					fieldTypes: ["integer", "number"],
-					name: "positive",
-					owner: "inline"
-				});
-			});
+			const first = inline((registry) => {
+				registry.interpretConstraint(WORDING, POSITIVE, () => "greater than zero");
+			}, "first");
+			const second = inline((registry) => {
+				registry.interpretConstraint(WORDING, POSITIVE, () => "positive");
+			}, "second");
 
-			expect(createGenerator([documented]).validationRules).toStrictEqual([
-				{
-					description: "Greater than zero.",
-					fieldTypes: ["integer", "number"],
-					name: "positive",
-					owner: "inline"
-				}
-			]);
+			expect(() => createGenerator([first, second])).toThrow(
+				'Constraint "positive" already has a "fixture.wording" interpretation'
+			);
 		});
 
 		it("resolves owned roots to sorted repository-relative paths without duplicates", () => {
@@ -276,7 +287,7 @@ describe("generator", () => {
 			expect.assertions(1);
 
 			const constraints = inline((registry) => {
-				registry.constraint(POSITIVE, () => "> 0");
+				registry.constraint(POSITIVE);
 			});
 			const resource = testResource("Book", {
 				enums: { format: { typeName: "BookFormat", values: ["hardcover"] } },
@@ -284,6 +295,61 @@ describe("generator", () => {
 			});
 
 			expect(createGenerator([constraints]).validate(resource).ids()).toStrictEqual([]);
+		});
+
+		it("reports a constraint declared against its definition", () => {
+			expect.assertions(1);
+
+			const constraints = inline((registry) => {
+				registry.constraint(POSITIVE);
+			});
+			const resource = testResource("Book", {
+				fields: {
+					pages: { type: "integer", validate: [{ positive: 3 }] },
+					title: { type: "string", validate: ["positive"] }
+				}
+			});
+
+			expect(diagnosticsOf(() => createGenerator([constraints]).validate(resource))).toStrictEqual([
+				{
+					field: "pages",
+					file: "resources/book.yaml",
+					message: 'constraint "positive" takes no argument',
+					resource: "Book"
+				},
+				{
+					field: "title",
+					file: "resources/book.yaml",
+					message: 'constraint "positive" applies to integer, number fields, not string',
+					resource: "Book"
+				}
+			]);
+		});
+
+		it("reports a constraint without an interpretation a plugin requires for the resource", () => {
+			expect.assertions(2);
+
+			const EVEN = defineConstraint({ description: "Divisible by two.", name: "even" });
+			const plugin = inline((registry) => {
+				registry.constraint(POSITIVE);
+				registry.constraint(EVEN);
+				registry.interpretConstraint(WORDING, POSITIVE, () => "greater than zero");
+				registry.requireInterpretation(WORDING, (resource) => resource.generate["wording"] === true);
+			});
+			const fields = { pages: { type: "integer", validate: ["positive", "even"] } } as const;
+			const requiring = createGenerator([plugin]);
+
+			expect(
+				diagnosticsOf(() => requiring.validate(testResource("Book", { fields, generate: { wording: true } })))
+			).toStrictEqual([
+				{
+					field: "pages",
+					file: "resources/book.yaml",
+					message: 'constraint "even" has no "fixture.wording" interpretation',
+					resource: "Book"
+				}
+			]);
+			expect(requiring.validate(testResource("Book", { fields })).ids()).toStrictEqual([]);
 		});
 
 		it("runs the validator attached to a semantic constraint", () => {

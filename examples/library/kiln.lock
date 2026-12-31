@@ -9,7 +9,7 @@
 			"path": "docs/resources/author.md"
 		},
 		{
-			"checksum": "7e480a89a64af43718351a1db7fc3a96fedff9b10fc826be95ed2161a1a2cfa5",
+			"checksum": "82c7334aed62cc1e98f03ca8213f54c1c4d47083e4c15fc8ba56aa40b5ad8e8b",
 			"path": "docs/resources/book.md"
 		},
 		{
@@ -21,18 +21,31 @@
 			"path": "src/generated/author.ts"
 		},
 		{
-			"checksum": "1d123bb6759fb7fa2ea7968b5269fef368ae2c5f87753d14356a6dabc705bc32",
+			"checksum": "979afe7c902d9c7ca310d479f00b86f6ef5a0003bf4688d9cc52e77eeb4c69c2",
 			"path": "src/generated/book.ts"
 		},
 		{
 			"checksum": "e27c65b1b935ca5278318950861c873efc5b18e50edeebc3ff7c5045761606a4",
 			"path": "src/generated/loan.ts"
+		},
+		{
+			"checksum": "e8034bb8ecf2ee4c795d8a65b14953b1e0da7270796c15516126b4df82061480",
+			"path": "src/generated/schemas/author.schema.ts"
+		},
+		{
+			"checksum": "bd8ddbb87f8389aae239f0d891a748e3bbb1b7d124032fa94f647b4109a312a3",
+			"path": "src/generated/schemas/book.schema.ts"
+		},
+		{
+			"checksum": "ae09a64401439760c2fe16652c9915d3215746977c6028408430e3cf0dfce4e3",
+			"path": "src/generated/schemas/loan.schema.ts"
 		}
 	],
-	"generationFingerprint": "194398e59af50198eb8624c0e14b9dfe7f80d75934ce721fc80a4606b56c06ee",
+	"generationFingerprint": "75cb4a9e0355da7115e73c9ed289e8db0113c574cda243874088c86194e1880d",
 	"ownedRoots": [
 		"docs/resources",
-		"src/generated"
+		"src/generated",
+		"src/generated/schemas"
 	],
 	"version": 1
 }

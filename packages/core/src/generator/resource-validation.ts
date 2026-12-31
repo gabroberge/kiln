@@ -1,6 +1,8 @@
 import type {
 	Capabilities,
 	Constraints,
+	Interpretation,
+	InterpretationRequirement,
 	ResourceSchemaHandle,
 	ResourceSetValidationContext,
 	ResourceSetValidator,
@@ -14,6 +16,7 @@ import { ResourceValidationError, applySchema, constraintNameOf } from "../resou
 export interface ResourceValidationParts {
 	capabilities: Capabilities;
 	constraints: Constraints;
+	interpretationRequirements: readonly InterpretationRequirement[];
 	schemas: readonly ResourceSchemaHandle<unknown>[];
 	validators: readonly ResourceValidator[];
 }
@@ -37,6 +40,12 @@ export function validateResource(resource: Resource, parts: ResourceValidationPa
 	}
 
 	reportFieldReferences(resource, parts.constraints, report);
+
+	const required = parts.interpretationRequirements
+		.filter(({ when }) => when(resource, validated))
+		.map(({ interpretation }) => interpretation);
+
+	reportMissingInterpretations(resource, parts.constraints, required, report);
 
 	for (const validate of parts.validators) {
 		validate({ capabilities: parts.capabilities, report, resource, validated });
@@ -112,13 +121,29 @@ function reportFieldReferences(
 			report(`enum "${field.enum}" is not defined on this resource`, name);
 		}
 
-		for (const validator of field.validate ?? []) {
-			const constraint = constraintNameOf(validator);
+		for (const violation of constraints.violations(field)) {
+			report(violation, name);
+		}
+	}
+}
 
-			if (!constraints.has(constraint)) {
-				const registered = constraints.names().join(", ");
+/** A constraint that is not defined is reported as such, not once more per interpretation. */
+function reportMissingInterpretations(
+	resource: Resource,
+	constraints: Constraints,
+	required: readonly Interpretation<never, unknown>[],
+	report: (message: string, field: string) => void
+): void {
+	for (const [name, field] of Object.entries(resource.fields)) {
+		const used = new Set(
+			(field.validate ?? []).map(constraintNameOf).filter((constraint) => constraints.has(constraint))
+		);
 
-				report(`constraint "${constraint}" is not registered\nregistered: ${registered || "(none)"}`, name);
+		for (const interpretation of required) {
+			for (const constraint of used) {
+				if (!constraints.interprets(interpretation, constraint)) {
+					report(`constraint "${constraint}" has no "${interpretation.id}" interpretation`, name);
+				}
 			}
 		}
 	}

@@ -6,6 +6,7 @@ import type {
 	Derivations,
 	DeriveContext,
 	GenerationUnit,
+	InterpretationRequirement,
 	OwnedRootInput,
 	OwnedRootLocator,
 	Plugin,
@@ -19,8 +20,7 @@ import type {
 	Templates,
 	UnitRequirement,
 	ValidatedResource,
-	ValidatedResources,
-	ValidationRule
+	ValidatedResources
 } from "../plugin/index.ts";
 import {
 	assertValidatedFor,
@@ -56,7 +56,6 @@ export interface Generator {
 	validate(resource: Resource): ValidatedResource;
 	/** Runs the checks across resources. Fails with the diagnostics of every resource they report. */
 	validateSet(resources: ResourceCollection, validated: ValidatedResources): void;
-	readonly validationRules: readonly ValidationRule[];
 }
 
 export function createGenerator(plugins: readonly Plugin[]): Generator {
@@ -71,25 +70,25 @@ export function createGenerator(plugins: readonly Plugin[]): Generator {
 	const validators: ResourceValidator[] = [];
 	const setValidators: ResourceSetValidator[] = [];
 	const semanticConstraints = new Map<string, SemanticConstraint>();
-	const validationRules = new Map<string, ValidationRule>();
+	const interpretationRequirements: InterpretationRequirement[] = [];
 	const schemas = new Map<string, ResourceSchemaHandle<unknown>>();
 	const ownedRootLocators = new Set<OwnedRootLocator>();
 
 	const registry: PluginRegistry = {
-		amendConstraint(constraint, amendment): void {
-			constraints.amend(constraint, amendment);
-		},
 		capability(capability, value): void {
 			capabilities.provide(capability, value);
 		},
 		concern(concern, value): void {
 			concerns.provide(concern, value);
 		},
-		constraint(constraint, contribute): void {
-			constraints.register(constraint, contribute);
+		constraint(constraint): void {
+			constraints.define(constraint);
 		},
 		derivation(derivation, spec): void {
 			derivations.register(derivation, spec);
+		},
+		interpretConstraint(interpretation, constraint, interpreter): void {
+			constraints.interpret(interpretation, constraint, interpreter);
 		},
 		ownedRoot(locator): void {
 			ownedRootLocators.add(locator);
@@ -105,6 +104,9 @@ export function createGenerator(plugins: readonly Plugin[]): Generator {
 		},
 		requireConcern(concern): void {
 			concerns.require(concern);
+		},
+		requireInterpretation(interpretation, when): void {
+			interpretationRequirements.push(Object.freeze({ interpretation, when }));
 		},
 		requireUnit(id, when): void {
 			unitRequirements.push(Object.freeze({ id, when }));
@@ -153,13 +155,6 @@ export function createGenerator(plugins: readonly Plugin[]): Generator {
 		},
 		validateSet(validator): void {
 			setValidators.push(validator);
-		},
-		validationRule(rule): void {
-			if (validationRules.has(rule.name)) {
-				throw new Error(`Validation rule "${rule.name}" is already registered`);
-			}
-
-			validationRules.set(rule.name, describeValidationRule(rule));
 		}
 	};
 
@@ -168,12 +163,6 @@ export function createGenerator(plugins: readonly Plugin[]): Generator {
 	}
 
 	const frozenConstraints = constraints.freeze();
-	const undocumented = sortedById([...validationRules.keys()]).find((name) => !frozenConstraints.has(name));
-
-	if (undocumented !== undefined) {
-		throw new Error(`Validation rule "${undocumented}" has no registered constraint`);
-	}
-
 	const frozenCapabilities = capabilities.freeze();
 	const frozenConcerns = concerns.freeze();
 	const engine = derivations.freeze();
@@ -234,6 +223,7 @@ export function createGenerator(plugins: readonly Plugin[]): Generator {
 			validateResource(resource, {
 				capabilities: frozenCapabilities,
 				constraints: frozenConstraints,
+				interpretationRequirements,
 				schemas: frozenSchemas,
 				validators: frozenValidators
 			}),
@@ -244,12 +234,7 @@ export function createGenerator(plugins: readonly Plugin[]): Generator {
 				resources,
 				validated
 			});
-		},
-		validationRules: Object.freeze(
-			sortedById([...validationRules.keys()])
-				.map((name) => validationRules.get(name))
-				.filter(isDefined)
-		)
+		}
 	});
 }
 
@@ -277,14 +262,6 @@ function describeSemanticConstraint(spec: SemanticConstraintSpec): SemanticConst
 		requires: Object.freeze(spec.requires.map((requirement) => Object.freeze({ ...requirement }))),
 		when: Object.freeze({ ...spec.when })
 	});
-}
-
-function describeValidationRule(rule: ValidationRule): ValidationRule {
-	assertNonEmpty(rule.name, "Validation rule name");
-	assertNonEmpty(rule.owner, `Validation rule "${rule.name}" owner`);
-	assertNonEmpty(rule.description, `Validation rule "${rule.name}" description`);
-
-	return Object.freeze({ ...rule });
 }
 
 function isDefined<T>(value: T | undefined): value is T {

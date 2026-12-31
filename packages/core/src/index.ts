@@ -8,7 +8,7 @@ export type {
 	Concern,
 	Concerns,
 	Constraint,
-	ConstraintAmendment,
+	ConstraintDescription,
 	Constraints,
 	Derivation,
 	DerivationScope,
@@ -20,6 +20,8 @@ export type {
 	GenerationEmitContext,
 	GenerationScopedUnit,
 	GenerationUnit,
+	Interpretation,
+	Interpreter,
 	OwnedRootContext,
 	OwnedRootInput,
 	OwnedRootLocator,
@@ -42,16 +44,16 @@ export type {
 	TemplateSpec,
 	Templates,
 	ValidatedResource,
-	ValidatedResources,
-	ValidationRule,
-	ValidationRuleArguments
+	ValidatedResources
 } from "./plugin/index.ts";
 export {
 	composePlugins,
+	constraintArgumentOf,
 	defineCapability,
 	defineConcern,
 	defineConstraint,
 	defineDerivation,
+	defineInterpretation,
 	defineResourceSchema,
 	generationUnit,
 	resourceUnit,

@@ -1,3 +1,4 @@
+import { standardConstraints } from "@kiln/core/constraints";
 import type { ResourceDocument } from "@kiln/core/engine";
 import { generate } from "@kiln/core/engine";
 import type { RelationalPluginOptions } from "@kiln/plugin-relational";
@@ -22,7 +23,7 @@ interface RawResource {
 
 const CATEGORY = {
 	entity: "Category",
-	fields: { name: { maxLength: 60, required: true, type: "string" } },
+	fields: { name: { required: true, type: "string", validate: [{ maxLength: 60 }] } },
 	generate: { drizzle: true },
 	identity: { id: true }
 };
@@ -131,6 +132,7 @@ describe("drizzle plugin", () => {
 		generate({
 			documents: raws.map(document),
 			plugins: [
+				standardConstraints(),
 				relationalPlugin(options.relational),
 				drizzlePlugin({ dialect: "postgresql", ...options.drizzle })
 			],

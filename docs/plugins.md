@@ -131,17 +131,52 @@ These checks run once every resource is valid on its own, and before anything is
 
 ## Field constraints
 
-The entries of a field's `validate` list are names that plugins give meaning to. A constraint is typed by what it receives and what it contributes:
+The entries of a field's `validate` list name constraints. What a constraint means and how it shows in a generated file are two things, registered separately and usually by different plugins.
+
+### Defining a constraint
+
+A definition says what the constraint means: its name, the field types it applies to, and the type of its argument, as an ArkType type.
 
 ```ts
-const MIN = defineConstraint<number, string>("min");
+export const ISBN: Constraint<undefined> = defineConstraint({
+	description: "The text is an ISBN-13, with or without hyphens.",
+	fieldTypes: ["string"],
+	name: "isbn"
+});
 
-registry.constraint(MIN, (minimum) => `at least ${minimum}`);
+registry.constraint(ISBN);
 ```
 
-A unit obtains the contribution with `constraints.contribute(MIN, 3)`. A resource that names a constraint no plugin registered is invalid. `registry.amendConstraint` lets a plugin adjust what another one contributes.
+Kiln validates every resource against the definitions before anything is generated. A `validate` entry is refused when it names a constraint nobody defined, sits on a field of another type, or carries an argument the definition does not accept. `kiln resource describe` lists the same definitions. A constraint without `argument` takes none, and one without `fieldTypes` applies to every field.
 
-`registry.validationRule({ name, description, owner, fieldTypes, arguments })` documents a constraint for resource authors. Its name must be a registered constraint.
+Kiln defines no constraint itself. `standardConstraints()`, from `@kiln/core/constraints`, is a plugin that defines `min`, `max`, `minLength`, `maxLength` and `notBlank` through `registry.constraint`, as any plugin would; the same entry point exports their definitions (`MIN`, `MAX`, `MIN_LENGTH`, `MAX_LENGTH`, `NOT_BLANK`). A project adds it to its configuration, or leaves it out and defines its own vocabulary. Two definitions cannot share a name.
+
+### Interpreting a constraint
+
+A plugin that translates constraints declares an interpretation, typed by what its interpreters receive about the field and what they return, and gives each constraint it knows its translation:
+
+```ts
+export const DOCS_WORDING: Interpretation<undefined, string> = defineInterpretation("library.docs.wording");
+
+registry.interpretConstraint(DOCS_WORDING, MIN, (minimum) => `at least ${minimum}`);
+```
+
+The interpreter receives the argument with the type of the definition. It does not check it again: the resource was validated. A unit translates a `validate` entry with `constraints.interpret(DOCS_WORDING, validator, input)`.
+
+Interpretations are independent of each other. A schema plugin and a documentation plugin each interpret `min` in their own interpretation, and neither defines it. Any plugin may interpret a constraint in an interpretation it imports, which is how a constraint of your own gets its wording in the documentation. Two interpreters of one constraint in the same interpretation are refused when plugins register.
+
+A constraint does not need a translation in every interpretation. The plugin that consumes one says when it does:
+
+```ts
+registry.requireInterpretation(
+	DOCS_WORDING,
+	(_resource, validated) => validated.require(DOCS_SCHEMA).generate.docs === true
+);
+```
+
+A resource for which the condition holds and that uses a constraint without that translation is invalid, with a diagnostic on the field. Without such a requirement, `constraints.interprets(DOCS_WORDING, name)` tells whether a translation exists, and `constraints.interpret` fails when it does not.
+
+A plugin that only needs the argument of a constraint, such as a column length taken from `maxLength`, reads it with `constraintArgumentOf(field, MAX_LENGTH)`.
 
 ## Derivations
 

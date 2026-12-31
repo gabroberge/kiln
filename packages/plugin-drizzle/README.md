@@ -4,11 +4,12 @@ A Kiln plugin that generates [Drizzle](https://orm.drizzle.team) tables and thei
 
 ```ts
 import { defineKilnConfig } from "@kiln/core";
+import { standardConstraints } from "@kiln/core/constraints";
 import { drizzlePlugin } from "@kiln/plugin-drizzle";
 import { relationalPlugin } from "@kiln/plugin-relational";
 
 export default defineKilnConfig({
-	plugins: [relationalPlugin(), drizzlePlugin({ dialect: "postgresql" })],
+	plugins: [standardConstraints(), relationalPlugin(), drizzlePlugin({ dialect: "postgresql" })],
 	schemas: "resources",
 	srcRoot: "src"
 });
@@ -26,7 +27,8 @@ fields:
         type: string
         required: true
         unique: true
-        maxLength: 32
+        validate:
+            - maxLength: 32
     categoryId:
         type: integer
         required: true

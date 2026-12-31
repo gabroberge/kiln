@@ -26,6 +26,11 @@
 			"import": "./dist/index.mjs",
 			"default": "./dist/index.mjs"
 		},
+		"./constraints": {
+			"types": "./src/constraints.ts",
+			"import": "./dist/constraints.mjs",
+			"default": "./dist/constraints.mjs"
+		},
 		"./engine": {
 			"types": "./src/engine.ts",
 			"import": "./dist/engine.mjs",

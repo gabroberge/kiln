@@ -1,7 +1,7 @@
-import type { FieldType, Resource, ResourceCollection } from "../resource/index.ts";
+import type { Resource, ResourceCollection } from "../resource/index.ts";
 import type { JsonValue } from "../shared/index.ts";
 import { toJsonValue } from "../shared/index.ts";
-import type { Constraint, ConstraintAmendment, Constraints } from "./constraints.ts";
+import type { Constraint, Constraints, Interpretation, Interpreter } from "./constraints.ts";
 import type { Derivation, Derivations, DerivationSpec } from "./derivations.ts";
 import type { ResourceSchemaHandle, ValidatedResource, ValidatedResources } from "./schema-handles.ts";
 import type { SemanticConstraint } from "./semantic-constraints.ts";
@@ -60,6 +60,11 @@ export interface GenerationScopedUnit {
  */
 export type GenerationUnit = GenerationScopedUnit | ResourceScopedUnit;
 
+export interface InterpretationRequirement {
+	readonly interpretation: Interpretation<never, unknown>;
+	readonly when: ResourceGate;
+}
+
 export interface OwnedRootContext extends OwnedRootInput {
 	capabilities: Capabilities;
 	concerns: Concerns;
@@ -100,16 +105,27 @@ export interface PluginIdentity {
 
 /** What a plugin can register. Everything is frozen once every plugin has registered. */
 export interface PluginRegistry {
-	amendConstraint<TOutput>(constraint: Constraint<unknown, TOutput>, amendment: ConstraintAmendment<TOutput>): void;
 	capability<T>(capability: Capability<T>, value: T): void;
 	concern<T>(concern: Concern<T>, value: T): void;
-	constraint<TInput, TOutput>(constraint: Constraint<TInput, TOutput>, contribute: (input: TInput) => TOutput): void;
+	/** Defines a field constraint. Every resource that declares it is validated against the definition. */
+	constraint<TArgument>(constraint: Constraint<TArgument>): void;
 	derivation<T>(derivation: Derivation<T>, spec: DerivationSpec<DeriveContext, T>): void;
+	/** Gives `constraint` its translation in `interpretation`. A constraint has one per interpretation. */
+	interpretConstraint<TArgument, TInput, TOutput>(
+		interpretation: Interpretation<TInput, TOutput>,
+		constraint: Constraint<TArgument>,
+		interpreter: Interpreter<TArgument, TInput, TOutput>
+	): void;
 	ownedRoot(locator: OwnedRootLocator): void;
 	replaceConcern<T>(concern: Concern<T>, value: T): void;
 	replaceTemplate(id: string, spec: TemplateSpec): void;
 	requireCapability(capability: Capability<unknown>): void;
 	requireConcern(concern: Concern<unknown>): void;
+	/**
+	 * Declares that every constraint a resource uses must have a translation in `interpretation`
+	 * whenever `when` holds for it. A resource that uses one without is invalid.
+	 */
+	requireInterpretation(interpretation: Interpretation<never, unknown>, when: ResourceGate): void;
 	/** Declares that unit `id` must be registered whenever `when` holds for a resource. */
 	requireUnit(id: string, when: ResourceGate): void;
 	schema(handle: ResourceSchemaHandle<unknown>): void;
@@ -120,7 +136,6 @@ export interface PluginRegistry {
 	validate(validator: ResourceValidator): void;
 	/** Adds a check across resources. It runs once every resource is valid on its own. */
 	validateSet(validator: ResourceSetValidator): void;
-	validationRule(rule: ValidationRule): void;
 }
 
 /** What a resource-scoped unit can read: the generation context narrowed to its resource. */
@@ -167,22 +182,6 @@ export interface SemanticConstraintSpec extends SemanticConstraint {
 export interface UnitRequirement {
 	readonly id: string;
 	readonly when: ResourceGate;
-}
-
-/** Documents a constraint for people writing resource files. The constraint itself must be registered. */
-export interface ValidationRule {
-	readonly arguments?: ValidationRuleArguments;
-	readonly description: string;
-	readonly fieldTypes?: readonly FieldType[];
-	readonly name: string;
-	/** Id of the schema handle the rule belongs to. */
-	readonly owner: string;
-}
-
-export interface ValidationRuleArguments {
-	readonly description?: string;
-	readonly required: boolean;
-	readonly shape: string;
 }
 
 /** Identity of the plugin {@link composePlugins} returns. Its children keep their own. */

@@ -1,22 +1,21 @@
 import type {
-	Constraint,
 	Constraints,
 	FieldSpec,
 	GeneratedFile,
+	Interpretation,
 	Plugin,
 	Resource,
 	ResourceSchemaHandle,
-	ValidatedResources,
-	ValidatorSpec
+	ValidatedResources
 } from "@kiln/core";
 import {
-	constraintNameOf,
-	defineConstraint,
+	defineInterpretation,
 	defineResourceSchema,
 	GENERATED_CODE_MARKER,
 	generationUnit,
 	resourceUnit
 } from "@kiln/core";
+import { MAX, MAX_LENGTH, MIN, MIN_LENGTH, NOT_BLANK } from "@kiln/core/constraints";
 import type { Type } from "arktype";
 import { type } from "arktype";
 
@@ -24,8 +23,6 @@ import type { Layout } from "./layout.ts";
 import { LAYOUT } from "./layout.ts";
 import type { Reference } from "./references.ts";
 import { REFERENCES } from "./references.ts";
-
-type ConstraintArgument = boolean | number | string | undefined;
 
 interface DocsFlags {
 	docs?: boolean;
@@ -48,8 +45,14 @@ const docsOverlayType: Type<DocsOverlay> = type({
 const DOCS_SCHEMA: ResourceSchemaHandle<DocsOverlay> = defineResourceSchema("library.docs", docsOverlayType);
 
 /**
+ * The words a documentation page uses for a field constraint. A plugin that defines a constraint of
+ * its own gives it its wording here.
+ */
+export const DOCS_WORDING: Interpretation<undefined, string> = defineInterpretation("library.docs.wording");
+
+/**
  * Generates one Markdown page per resource that asks for it with `generate.docs`, and an index of
- * those pages. It also gives the field constraints `notBlank`, `min` and `max` their wording.
+ * those pages. It words the standard constraints, and defines none.
  */
 export function docsPlugin(): Plugin {
 	return {
@@ -66,29 +69,15 @@ export function docsPlugin(): Plugin {
 				when: { equals: true, path: "generate.docs" }
 			});
 
-			registry.constraint(wording("notBlank"), () => "not blank");
-			registry.constraint(wording("min"), (minimum) => `at least ${minimum}`);
-			registry.constraint(wording("max"), (maximum) => `at most ${maximum}`);
-			registry.validationRule({
-				description: "The value contains something other than whitespace.",
-				fieldTypes: ["string"],
-				name: "notBlank",
-				owner: DOCS_SCHEMA.id
-			});
-			registry.validationRule({
-				arguments: { required: true, shape: "number" },
-				description: "The value is not below the given number.",
-				fieldTypes: ["integer", "number"],
-				name: "min",
-				owner: DOCS_SCHEMA.id
-			});
-			registry.validationRule({
-				arguments: { required: true, shape: "number" },
-				description: "The value is not above the given number.",
-				fieldTypes: ["integer", "number"],
-				name: "max",
-				owner: DOCS_SCHEMA.id
-			});
+			registry.interpretConstraint(DOCS_WORDING, NOT_BLANK, () => "not blank");
+			registry.interpretConstraint(DOCS_WORDING, MIN, (minimum) => `at least ${minimum}`);
+			registry.interpretConstraint(DOCS_WORDING, MAX, (maximum) => `at most ${maximum}`);
+			registry.interpretConstraint(DOCS_WORDING, MIN_LENGTH, (length) => `at least ${length} characters`);
+			registry.interpretConstraint(DOCS_WORDING, MAX_LENGTH, (length) => `at most ${length} characters`);
+			registry.requireInterpretation(
+				DOCS_WORDING,
+				(_resource, validated) => validated.require(DOCS_SCHEMA).generate.docs === true
+			);
 
 			registry.unit(
 				resourceUnit(
@@ -135,24 +124,10 @@ export function docsPlugin(): Plugin {
 	};
 }
 
-function argumentOf(validator: ValidatorSpec): ConstraintArgument {
-	if (typeof validator === "string") {
-		return undefined;
-	}
-
-	return Object.values(validator)[0];
-}
-
 function fieldRules(field: FieldSpec, constraints: Constraints): string {
-	const rules = (field.validate ?? []).map((validator) =>
-		constraints.contribute(wording(constraintNameOf(validator)), argumentOf(validator))
-	);
-
-	if (field.maxLength !== undefined) {
-		rules.push(`at most ${field.maxLength} characters`);
-	}
-
-	return rules.join(", ");
+	return (field.validate ?? [])
+		.map((validator) => constraints.interpret(DOCS_WORDING, validator, undefined))
+		.join(", ");
 }
 
 function fieldsSection(resource: Resource, constraints: Constraints): string {
@@ -212,11 +187,6 @@ function referencesSection(references: readonly Reference[], layout: Layout): st
 	});
 
 	return ["## References", "", ...lines].join("\n");
-}
-
-/** The constraint that turns a field rule into the words the documentation uses for it. */
-function wording(name: string): Constraint<ConstraintArgument, string> {
-	return defineConstraint<ConstraintArgument, string>(name);
 }
 
 function yesOrNo(value: boolean | undefined): string {

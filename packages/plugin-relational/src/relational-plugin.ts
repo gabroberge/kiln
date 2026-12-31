@@ -9,7 +9,8 @@ import type {
 	ResourceValidationContext,
 	ValidatedResource
 } from "@kiln/core";
-import { defineConcern, defineResourceSchema } from "@kiln/core";
+import { constraintArgumentOf, defineConcern, defineResourceSchema } from "@kiln/core";
+import { MAX_LENGTH } from "@kiln/core/constraints";
 import type { Type } from "arktype";
 import { type } from "arktype";
 
@@ -116,8 +117,10 @@ function columnOf(
 		column.default = field.default;
 	}
 
-	if (field.maxLength !== undefined) {
-		column.maxLength = field.maxLength;
+	const maxLength = constraintArgumentOf(field, MAX_LENGTH);
+
+	if (maxLength !== undefined) {
+		column.maxLength = maxLength;
 	}
 
 	if (field.type === "enum") {

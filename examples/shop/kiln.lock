@@ -37,7 +37,7 @@
 			"path": "src/generated/schemas/product.schema.ts"
 		}
 	],
-	"generationFingerprint": "80829ab57f06f768f64aa0cb2ffd9de2d6f275298248df2a9104502dad036da4",
+	"generationFingerprint": "fc30a2c39656ed2ea5676fd1d409d1050101903ebb26127fb2a18b6f8b1a8635",
 	"ownedRoots": [
 		"src/generated/db",
 		"src/generated/models",

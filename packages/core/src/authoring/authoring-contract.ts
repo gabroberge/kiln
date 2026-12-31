@@ -1,7 +1,7 @@
 import type { Type } from "arktype";
 
 import type { Generator } from "../generator/index.ts";
-import type { SemanticConstraint, ValidationRule } from "../plugin/index.ts";
+import type { ConstraintDescription, SemanticConstraint } from "../plugin/index.ts";
 import { resourceSchemaType } from "../resource/index.ts";
 import type { JsonObject } from "../shared/index.ts";
 import { toJsonValue } from "../shared/index.ts";
@@ -15,12 +15,13 @@ export const CORE_OWNER = "core";
  * contract cannot describe anything other than what validation enforces.
  */
 export interface AuthoringContract {
+	/** The field constraints resources are validated against, in name order. */
+	constraints: readonly ConstraintDescription[];
 	/** JSON Schema of the core vocabulary. */
 	core: JsonObject;
 	/** One per registered schema handle, in id order. */
 	extensions: AuthoringExtension[];
 	semanticConstraints: readonly SemanticConstraint[];
-	validationRules: readonly ValidationRule[];
 }
 
 /** The keys one plugin adds to the resource document, as an overlay on the whole document. */
@@ -32,13 +33,13 @@ export interface AuthoringExtension {
 
 export function describeAuthoring(generator: Generator): AuthoringContract {
 	return {
+		constraints: generator.constraints.describe(),
 		core: jsonSchemaOf(resourceSchemaType, CORE_OWNER),
 		extensions: generator.schemas.map((handle) => ({
 			id: handle.id,
 			schema: jsonSchemaOf(handle.type, handle.id)
 		})),
-		semanticConstraints: generator.semanticConstraints,
-		validationRules: generator.validationRules
+		semanticConstraints: generator.semanticConstraints
 	};
 }
 

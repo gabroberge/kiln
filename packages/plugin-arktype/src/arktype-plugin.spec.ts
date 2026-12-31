@@ -1,11 +1,14 @@
+import type { Plugin } from "@kiln/core";
+import { defineConstraint } from "@kiln/core";
+import { standardConstraints } from "@kiln/core/constraints";
 import type { ResourceDocument } from "@kiln/core/engine";
-import { generate } from "@kiln/core/engine";
+import { createGenerator, generate } from "@kiln/core/engine";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { ArktypePluginOptions } from "./arktype-plugin.ts";
-import { arktypePlugin } from "./arktype-plugin.ts";
+import { ARKTYPE_EXPRESSION, arktypePlugin } from "./arktype-plugin.ts";
 
 type Schema = (data: unknown) => unknown;
 
@@ -17,7 +20,7 @@ const PRODUCT = {
 	enums: { status: { typeName: "ProductStatus", values: ["draft", "on-sale"] } },
 	fields: {
 		discontinuedOn: { nullable: true, type: "datetime" },
-		name: { maxLength: 80, required: true, type: "string", validate: ["notBlank"] },
+		name: { required: true, type: "string", validate: ["notBlank", { maxLength: 80 }] },
 		price: { required: true, type: "number", validate: [{ min: 0 }] },
 		status: { enum: "status", type: "enum" },
 		stock: { type: "integer", validate: [{ min: 0 }, { max: 500 }] },
@@ -65,8 +68,13 @@ function document(raw: object): ResourceDocument {
 describe("arktype plugin", () => {
 	let project: string;
 
-	function generateProduct(raw: object, options?: ArktypePluginOptions): void {
-		generate({ documents: [document(raw)], plugins: [arktypePlugin(options)], repoRoot: project, srcRoot: "src" });
+	function generateProduct(raw: object, options?: ArktypePluginOptions, plugins: readonly Plugin[] = []): void {
+		generate({
+			documents: [document(raw)],
+			plugins: [standardConstraints(), arktypePlugin(options), ...plugins],
+			repoRoot: project,
+			srcRoot: "src"
+		});
 	}
 
 	async function schemaOf(name: string): Promise<Schema> {
@@ -203,24 +211,14 @@ describe("arktype plugin", () => {
 			}).toThrow('arktype.update.required names "sku", which is not a field');
 		});
 
-		it("refuses a constraint on a field type it does not apply to", () => {
+		it("leaves a constraint declared against its definition to Kiln", () => {
 			expect.assertions(1);
 
 			const fields = { name: { type: "string", validate: [{ min: 1 }] } };
 
 			expect(() => {
 				generateProduct({ ...PRODUCT, arktype: {}, fields });
-			}).toThrow('constraint "min" applies to integer and number fields');
-		});
-
-		it("refuses a numeric constraint without its number", () => {
-			expect.assertions(1);
-
-			const fields = { stock: { type: "integer", validate: ["min"] } };
-
-			expect(() => {
-				generateProduct({ ...PRODUCT, arktype: {}, fields });
-			}).toThrow('constraint "min" takes a number');
+			}).toThrow('constraint "min" applies to integer, number fields, not string');
 		});
 
 		it("refuses an enum field without an enum when schemas are generated", () => {
@@ -231,6 +229,52 @@ describe("arktype plugin", () => {
 			expect(() => {
 				generateProduct({ ...PRODUCT, arktype: {}, fields });
 			}).toThrow("an enum field names an entry of the resource's enums");
+		});
+	});
+
+	describe("constraints", () => {
+		const EVEN = defineConstraint({ description: "Divisible by two.", fieldTypes: ["integer"], name: "even" });
+		const fields = { stock: { required: true, type: "integer", validate: ["even"] } };
+
+		function vocabulary(register: Plugin["register"]): Plugin {
+			return { generationIdentity: 1, name: "fixture-vocabulary", register };
+		}
+
+		it("defines none: the vocabulary comes from other plugins", () => {
+			expect.assertions(1);
+
+			expect(createGenerator([arktypePlugin()]).constraints.names()).toStrictEqual([]);
+		});
+
+		it("refuses a constraint without an expression on a resource that generates schemas", () => {
+			expect.assertions(2);
+
+			const defined = vocabulary((registry) => {
+				registry.constraint(EVEN);
+			});
+
+			expect(() => {
+				generateProduct({ ...PRODUCT, arktype: {}, fields }, {}, [defined]);
+			}).toThrow('constraint "even" has no "arktype.expression" interpretation');
+			expect(() => {
+				generateProduct({ ...PRODUCT, arktype: {}, fields, generate: {} }, {}, [defined]);
+			}).not.toThrow();
+		});
+
+		it("uses the expression another plugin gives to a constraint of its own", async () => {
+			expect.assertions(2);
+
+			const interpreted = vocabulary((registry) => {
+				registry.constraint(EVEN);
+				registry.interpretConstraint(ARKTYPE_EXPRESSION, EVEN, (_argument, { base }) => `${base} % 2`);
+			});
+
+			generateProduct({ ...PRODUCT, arktype: {}, fields }, {}, [interpreted]);
+
+			const create = await schemaOf("createProductSchema");
+
+			expect(create({ stock: 4 })).not.toMatch(/must be/);
+			expect(create({ stock: 3 })).toMatch(/^stock must be even/);
 		});
 	});
 });
